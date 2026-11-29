@@ -26,6 +26,7 @@ encoder, so the "gradient conflict" hypothesis is measured rather than assumed.
     python src/39_multitask_fix.py --smoke          # 1 seed, 2 epochs, all arms
     python src/39_multitask_fix.py --stage sweep    # soft-sharing lambda, seed 0
     python src/39_multitask_fix.py --stage main     # all arms x 3 seeds
+    python src/39_multitask_fix.py --mode pcgrad --seed 0 --device cuda
 """
 
 from __future__ import annotations
@@ -57,10 +58,25 @@ SEEDS = (0, 1, 2)
 #: Same budget as configuration C so the arms are comparable with it.
 EPOCHS, PATIENCE = 60, 10
 SOFT_LAMBDAS = (0.001, 0.01, 0.1)
+DEFAULT_LOSS_WEIGHT = 1.0
 
 OUT_CSV = paths.RESULTS / "multitask_fix.csv"
 OUT_JSON = paths.RESULTS / "multitask_fix.json"
 OUT_MD = paths.RESULTS / "multitask_fix.md"
+
+
+def result_paths(loss_weight: float, trial_tag: str | None = None) -> tuple[Path, Path, Path]:
+    """Keep historical defaults; isolate reweighted and single-cell trials."""
+    if loss_weight == DEFAULT_LOSS_WEIGHT:
+        paths = (OUT_CSV, OUT_JSON, OUT_MD)
+        suffix = ""
+    else:
+        tag = f"{loss_weight:.12g}".replace("-", "m").replace(".", "p").replace("+", "")
+        paths = (OUT_CSV, OUT_JSON, OUT_MD)
+        suffix = f"_lossw{tag}"
+    if trial_tag:
+        suffix += f"_{trial_tag}"
+    return tuple(p.with_name(f"{p.stem}{suffix}{p.suffix}") for p in paths)
 
 
 def parse_args() -> argparse.Namespace:
@@ -71,6 +87,16 @@ def parse_args() -> argparse.Namespace:
                    help="1 seed, 2 epochs; proves the wiring, not the result")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--batch-size", type=int, default=256)
+    p.add_argument(
+        "--loss-weight", type=float, default=DEFAULT_LOSS_WEIGHT,
+        help="KIBA affinity loss multiplier relative to Tox21; default preserves prior runs",
+    )
+    p.add_argument("--mode", choices=multitask.MODES,
+                   help="run exactly one experiment arm; pair with --seed")
+    p.add_argument("--seed", type=int,
+                   help="run exactly one seed; pair with --mode")
+    p.add_argument("--soft-lambda", type=float,
+                   help="preset soft-sharing lambda; otherwise select by validation only")
     return p.parse_args()
 
 
@@ -107,7 +133,9 @@ def load_bundle(device: str) -> dict:
 
 
 def run_one(mode: str, seed: int, bundle: dict, *, device: str, batch_size: int,
-            epochs: int, soft_lambda: float) -> dict:
+            epochs: int, soft_lambda: float,
+            loss_weight: float = DEFAULT_LOSS_WEIGHT,
+            evaluate_test: bool = True) -> dict:
     """Train and evaluate one (arm, seed) cell on the committed splits."""
     train.set_seed(seed)
 
@@ -125,7 +153,7 @@ def run_one(mode: str, seed: int, bundle: dict, *, device: str, batch_size: int,
     )
     cfg = multitask.ShareConfig(
         mode=mode, epochs=epochs, patience=PATIENCE, batch_size=batch_size,
-        soft_lambda=soft_lambda,
+        soft_lambda=soft_lambda, loss_weight=loss_weight,
     )
     outcome = multitask.train_shared(
         model,
@@ -138,21 +166,29 @@ def run_one(mode: str, seed: int, bundle: dict, *, device: str, batch_size: int,
         verbose=False,
     )
 
-    test_tox = train.evaluate_toxicity(model, tox["test"], device)
-    test_aff = train.evaluate_affinity(model, aff["test"], bundle["protein_emb"], device)
+    best_record = next(r for r in outcome["history"]
+                       if r["epoch"] == outcome["best_epoch"])
+    test_tox = (train.evaluate_toxicity(model, tox["test"], device)
+                if evaluate_test else {})
+    test_aff = (train.evaluate_affinity(model, aff["test"], bundle["protein_emb"], device)
+                if evaluate_test else {})
 
     return {
         "mode": mode,
         "seed": seed,
+        "loss_weight": float(cfg.loss_weight),
         "soft_lambda": soft_lambda if mode == "soft" else float("nan"),
         "n_parameters": models.count_parameters(model),
         "epochs_run": outcome["epochs_run"],
         "best_epoch": outcome["best_epoch"],
         "train_seconds": round(outcome["train_seconds"], 1),
-        "tox_macro_roc_auc": test_tox["macro_roc_auc"],
-        "tox_macro_pr_auc": test_tox["macro_pr_auc"],
-        "affinity_pearson_r": test_aff["pearson_r"],
-        "affinity_rmse": test_aff["rmse"],
+        "valid_tox_macro_roc_auc": best_record["valid_macro_roc_auc"],
+        "valid_affinity_pearson_r": best_record["valid_pearson"],
+        "valid_objective": best_record["objective"],
+        "tox_macro_roc_auc": test_tox.get("macro_roc_auc"),
+        "tox_macro_pr_auc": test_tox.get("macro_pr_auc"),
+        "affinity_pearson_r": test_aff.get("pearson_r"),
+        "affinity_rmse": test_aff.get("rmse"),
         "affinity_ci": test_aff.get("ci"),
         "grad_cosine_mean": outcome["grad_cosine_mean"],
         "grad_cosine_std": outcome["grad_cosine_std"],
@@ -162,6 +198,47 @@ def run_one(mode: str, seed: int, bundle: dict, *, device: str, batch_size: int,
         "n_affinity_batches_per_epoch": outcome["n_affinity_batches_per_epoch"],
         "batch_ratio_affinity_over_tox": round(
             outcome["batch_ratio_affinity_over_tox"], 2),
+    }
+
+
+def experiment_config(args: argparse.Namespace, seeds: tuple[int, ...],
+                      epochs: int, chosen_lambda: float,
+                      out_paths: tuple[Path, Path, Path]) -> dict:
+    """Capture the effective run configuration without loading data or training."""
+    cfg = multitask.ShareConfig(
+        mode="joint", epochs=epochs, patience=PATIENCE,
+        batch_size=args.batch_size, loss_weight=args.loss_weight,
+    )
+    out_csv, out_json, out_md = out_paths
+    return {
+        "stage": args.stage,
+        "device": args.device,
+        "tox_split": TOX_SPLIT,
+        "affinity_split": AFFINITY_SPLIT,
+        "seeds": list(seeds),
+        "epochs": cfg.epochs,
+        "patience": cfg.patience,
+        "batch_size": cfg.batch_size,
+        "loss_weight": float(cfg.loss_weight),
+        "optimizer": "AdamW",
+        "lr": cfg.lr,
+        "encoder_lr": cfg.encoder_lr,
+        "weight_decay": cfg.weight_decay,
+        "grad_clip": cfg.grad_clip,
+        "amp_configured": bool(cfg.amp),
+        "amp_enabled": bool(cfg.amp and args.device == "cuda"),
+        "validation_objective": "Tox21 macro ROC-AUC + KIBA Pearson r",
+        "model": "GINEncoder(out_dim=256)",
+        "smoke": bool(args.smoke),
+        "selected_mode": args.mode,
+        "selected_seed": args.seed,
+        "soft_lambda_chosen": chosen_lambda,
+        "soft_lambda_grid": list(SOFT_LAMBDAS),
+        "result_files": {
+            "csv": str(out_csv),
+            "json": str(out_json),
+            "markdown": str(out_md),
+        },
     }
 
 
@@ -192,7 +269,8 @@ def single_task_reference() -> dict:
     }
 
 
-def write_report(df: pd.DataFrame, ref: dict, chosen_lambda: float) -> None:
+def write_report(df: pd.DataFrame, ref: dict, chosen_lambda: float,
+                 output_path: Path = OUT_MD) -> None:
     baseline = ref["config_A_tox_only_gin"]["mean"]
     lines: list[str] = []
     add = lines.append
@@ -202,6 +280,11 @@ def write_report(df: pd.DataFrame, ref: dict, chosen_lambda: float) -> None:
     add("Generated by `src/39_multitask_fix.py`. Toxicity is the Tox21 scaffold "
         "split, affinity the KIBA random split - the same committed folds "
         "configurations A-F used.")
+    add("")
+    weights = (sorted(float(x) for x in df["loss_weight"].dropna().unique())
+               if "loss_weight" in df.columns else [DEFAULT_LOSS_WEIGHT])
+    add("Affinity loss weight (relative to Tox21): "
+        + ", ".join(f"{x:g}" for x in weights) + ".")
     add("")
     add("## 1. What the Phase 3 result actually measured")
     add("")
@@ -268,62 +351,125 @@ def write_report(df: pd.DataFrame, ref: dict, chosen_lambda: float) -> None:
         "written up in `ML_REPORT.md`; this file is the generated record.")
     add("")
 
-    OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"Wrote {OUT_MD}")
+    output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Wrote {output_path}")
+
+
+def select_soft_lambda(validation_rows: list[dict]) -> float:
+    """Choose lambda by validation objective only; candidate rows have no test metrics."""
+    if not validation_rows:
+        raise ValueError("soft lambda selection needs validation rows")
+    return float(max(validation_rows, key=lambda row: row["valid_objective"])["soft_lambda"])
+
+
+def validate_args(args: argparse.Namespace) -> None:
+    if not np.isfinite(args.loss_weight) or args.loss_weight < 0:
+        raise SystemExit("--loss-weight must be a finite, non-negative number")
+    if (args.mode is None) != (args.seed is None):
+        raise SystemExit("--mode and --seed must be provided together")
+    if args.seed is not None and args.seed < 0:
+        raise SystemExit("--seed must be non-negative")
+    if args.soft_lambda is not None:
+        if args.mode != "soft":
+            raise SystemExit("--soft-lambda requires --mode soft --seed")
+        if not np.isfinite(args.soft_lambda) or args.soft_lambda <= 0:
+            raise SystemExit("--soft-lambda must be finite and positive")
+
+
+def soft_validation_sweep(seed: int, bundle: dict, *, device: str,
+                          batch_size: int, epochs: int, loss_weight: float) -> list[dict]:
+    """Train lambda candidates on one seed and evaluate validation only."""
+    return [run_one("soft", seed, bundle, device=device, batch_size=batch_size,
+                    epochs=epochs, soft_lambda=lam, loss_weight=loss_weight,
+                    evaluate_test=False)
+            for lam in SOFT_LAMBDAS]
+
+
+def trial_output_tag(args: argparse.Namespace, chosen_lambda: float) -> str | None:
+    if args.mode is None:
+        return None
+    tag = f"trial_{args.mode}_seed{args.seed}"
+    if args.mode == "soft":
+        lam = f"{chosen_lambda:.12g}".replace("-", "m").replace(".", "p").replace("+", "")
+        tag += f"_lambda{lam}"
+    return tag
 
 
 def main() -> int:
     args = parse_args()
+    validate_args(args)
     seeds = (0,) if args.smoke else SEEDS
     epochs = 2 if args.smoke else EPOCHS
+    if args.mode is not None:
+        seeds = (args.seed,)
 
     bundle = load_bundle(args.device)
     rows: list[dict] = []
 
-    jobs: list[tuple[str, int, float]] = []
-    if args.stage in ("sweep", "all") and not args.smoke:
-        jobs += [("soft", 0, lam) for lam in SOFT_LAMBDAS]
-    if args.stage in ("main", "all"):
-        for mode in multitask.MODES:
-            if mode == "soft":
-                continue
-            jobs += [(mode, seed, float("nan")) for seed in seeds]
-    if args.smoke:
-        jobs += [("soft", 0, SOFT_LAMBDAS[1])]
+    if args.mode is not None:
+        mode = args.mode
+        if mode == "soft":
+            if args.soft_lambda is None:
+                candidates = soft_validation_sweep(
+                    args.seed, bundle, device=args.device, batch_size=args.batch_size,
+                    epochs=epochs, loss_weight=args.loss_weight)
+                chosen_lambda = select_soft_lambda(candidates)
+                print(f"soft-sharing lambda selected by validation: {chosen_lambda:g}")
+            else:
+                chosen_lambda = args.soft_lambda
+        else:
+            chosen_lambda = SOFT_LAMBDAS[1]
+        rows.append(run_one(
+            mode, args.seed, bundle, device=args.device, batch_size=args.batch_size,
+            epochs=epochs, soft_lambda=chosen_lambda if mode == "soft" else 0.0,
+            loss_weight=args.loss_weight, evaluate_test=True))
+    else:
+        if args.soft_lambda is not None:
+            raise SystemExit("--soft-lambda requires --mode soft --seed")
 
-    print(f"\n{len(jobs)} runs on {args.device}")
-    for i, (mode, seed, lam) in enumerate(jobs, 1):
-        tag = f"{mode} seed={seed}" + (f" lambda={lam:g}" if mode == "soft" else "")
-        print(f"[{i}/{len(jobs)}] {tag}")
-        row = run_one(mode, seed, bundle, device=args.device,
-                      batch_size=args.batch_size, epochs=epochs,
-                      soft_lambda=lam if mode == "soft" else 0.0)
-        print(f"      tox {row['tox_macro_roc_auc']:.4f}  "
-              f"affinity {row['affinity_pearson_r']:.4f}  "
-              f"{row['train_seconds']:.0f}s")
-        rows.append(row)
+        jobs: list[tuple[str, int, float]] = []
+        if args.stage in ("sweep", "all") and not args.smoke:
+            validation_rows = soft_validation_sweep(
+                0, bundle, device=args.device, batch_size=args.batch_size,
+                epochs=epochs, loss_weight=args.loss_weight)
+            chosen_lambda = select_soft_lambda(validation_rows)
+            print(f"soft-sharing lambda selected by validation: {chosen_lambda:g}")
+            jobs += [("soft", seed, chosen_lambda) for seed in seeds]
+        if args.stage in ("main", "all"):
+            for mode in multitask.MODES:
+                if mode == "soft":
+                    continue
+                jobs += [(mode, seed, float("nan")) for seed in seeds]
+        if args.smoke:
+            chosen_lambda = SOFT_LAMBDAS[1]
+            jobs += [("soft", 0, chosen_lambda)]
+        elif args.stage == "main":
+            chosen_lambda = SOFT_LAMBDAS[1]
 
-    # The soft arm's lambda is chosen on the seed-0 validation sweep, then run at
-    # the remaining seeds; picking it on test would leak.
-    soft_rows = [r for r in rows if r["mode"] == "soft" and r["seed"] == 0]
-    chosen_lambda = SOFT_LAMBDAS[1]
-    if len(soft_rows) > 1:
-        best = max(soft_rows, key=lambda r: r["tox_macro_roc_auc"]
-                   + r["affinity_pearson_r"])
-        chosen_lambda = best["soft_lambda"]
-        print(f"\nsoft-sharing lambda chosen on seed 0: {chosen_lambda:g}")
-        for seed in seeds[1:]:
-            print(f"[extra] soft seed={seed} lambda={chosen_lambda:g}")
-            rows.append(run_one("soft", seed, bundle, device=args.device,
-                                batch_size=args.batch_size, epochs=epochs,
-                                soft_lambda=chosen_lambda))
+        print(f"\n{len(jobs)} runs on {args.device}")
+        for i, (mode, seed, lam) in enumerate(jobs, 1):
+            tag = f"{mode} seed={seed}" + (f" lambda={lam:g}" if mode == "soft" else "")
+            print(f"[{i}/{len(jobs)}] {tag}")
+            row = run_one(mode, seed, bundle, device=args.device,
+                          batch_size=args.batch_size, epochs=epochs,
+                          soft_lambda=lam if mode == "soft" else 0.0,
+                          loss_weight=args.loss_weight, evaluate_test=True)
+            print(f"      tox {row['tox_macro_roc_auc']:.4f}  "
+                  f"affinity {row['affinity_pearson_r']:.4f}  "
+                  f"{row['train_seconds']:.0f}s")
+            rows.append(row)
+
+    out_paths = result_paths(args.loss_weight, trial_output_tag(args, chosen_lambda))
+    out_csv, out_json, out_md = out_paths
 
     df = pd.DataFrame(rows)
-    df.to_csv(OUT_CSV, index=False)
-    print(f"\nWrote {OUT_CSV} ({len(df)} rows)")
+    df.to_csv(out_csv, index=False)
+    print(f"\nWrote {out_csv} ({len(df)} rows)")
 
     ref = single_task_reference()
     summary = {
+        "experiment_config": experiment_config(args, seeds, epochs,
+                                                chosen_lambda, out_paths),
         "tox_split": TOX_SPLIT,
         "affinity_split": AFFINITY_SPLIT,
         "seeds": list(seeds),
@@ -383,10 +529,10 @@ def main() -> int:
         }
     summary["pairwise_tox_tests"] = comparisons
 
-    OUT_JSON.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {OUT_JSON}")
+    out_json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {out_json}")
 
-    write_report(df, ref, chosen_lambda)
+    write_report(df, ref, chosen_lambda, output_path=out_md)
     return 0
 
 

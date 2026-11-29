@@ -12,6 +12,8 @@ random forests used, so the RF numbers are a like-for-like floor.
     python src/20_shared_encoder_ablation.py --smoke          # 1 seed, 2 epochs
     python src/20_shared_encoder_ablation.py --stage main
     python src/20_shared_encoder_ablation.py --stage sweep
+    python src/20_shared_encoder_ablation.py --trial-config A --seed 0 --device cuda
+    python src/20_shared_encoder_ablation.py --select-c-loss-weight --device cuda
 """
 
 from __future__ import annotations
@@ -33,6 +35,7 @@ from tox21lib import models, paths, protein_embed, train  # noqa: E402
 
 AFFINITY_SPLITS = ("random", "cold_drug", "cold_target")
 LOSS_WEIGHTS = (0.1, 0.5, 1.0, 2.0, 5.0)
+ADJUSTED_LOSS_WEIGHTS = tuple(w for w in LOSS_WEIGHTS if w != 1.0)
 TOX_SPLIT = "scaffold"
 METRICS_CSV = paths.RESULTS / "shared_encoder_metrics.csv"
 
@@ -48,6 +51,16 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--sweep-seeds", type=int, default=2,
                    help="seeds per loss-weight cell (the main comparison always uses 5)")
     p.add_argument("--batch-size", type=int, default=512)
+    p.add_argument("--device", choices=("cuda", "cpu"), default=None,
+                   help="default: use CUDA when available, otherwise CPU")
+    p.add_argument("--trial-config", choices=("A", "B", "C"),
+                   help="run exactly one GIN configuration/seed with isolated outputs")
+    p.add_argument("--seed", type=int,
+                   help="single seed; must be paired with --trial-config")
+    p.add_argument("--loss-weight", type=float, default=1.0,
+                   help="affinity multiplier for a single C trial")
+    p.add_argument("--select-c-loss-weight", action="store_true",
+                   help="select C weight from non-default grid by mean validation objective only")
     p.add_argument("--no-checkpoints", action="store_true")
     return p.parse_args()
 
@@ -96,6 +109,8 @@ def run_one(
     device: str,
     epochs: int,
     batch_size: int,
+    patience_override: int | None = None,
+    evaluate_test: bool = True,
 ) -> dict:
     """Train and evaluate one (config, seed, split, loss weight) cell."""
     train.set_seed(seed)
@@ -131,9 +146,10 @@ def run_one(
         protein_dim=bundle["protein_dim"] if needs_affinity else None,
     )
     budget_epochs, patience = BUDGET[config]
+    cfg_epochs = min(epochs, budget_epochs) if epochs < 1000 else budget_epochs
     cfg = train.TrainConfig(
-        epochs=min(epochs, budget_epochs) if epochs < 1000 else budget_epochs,
-        patience=patience,
+        epochs=cfg_epochs,
+        patience=patience_override if patience_override is not None else patience,
         batch_size=batch_size,
         loss_weight=loss_weight,
         encoder_lr=2e-5 if config in ("D", "E", "F") else None,
@@ -163,6 +179,15 @@ def run_one(
         "affinity_split": affinity_split if needs_affinity else "",
         "n_parameters": models.count_parameters(model),
         "epochs_run": outcome["epochs_run"],
+        "configured_epochs": cfg.epochs,
+        "patience": cfg.patience,
+        "batch_size": cfg.batch_size,
+        "validation_objective": {
+            "A": "Tox21 macro ROC-AUC",
+            "B": "KIBA Pearson r",
+            "C": "Tox21 macro ROC-AUC + KIBA Pearson r",
+        }.get(config, "task-specific validation metric(s)"),
+        "best_validation_objective": outcome["best_objective"],
         "best_epoch": outcome["best_epoch"],
         "train_seconds": round(elapsed, 1),
     }
@@ -173,26 +198,35 @@ def run_one(
             bundle["tox_tokens"] if use_tokens else bundle["tox_graphs"],
             subsets, batch_size=batch_size, seed=seed, shuffle_train=False,
         )
-        test_tox = train.evaluate_toxicity(model, tox["test"], device)
-        row["tox_macro_roc_auc"] = test_tox["macro_roc_auc"]
-        row["tox_macro_pr_auc"] = test_tox["macro_pr_auc"]
-        row["tox_per_endpoint"] = json.dumps(test_tox["per_endpoint"])
+        best_record = next(r for r in outcome["history"]
+                           if r["epoch"] == outcome["best_epoch"])
+        row["valid_tox_macro_roc_auc"] = best_record["valid_macro_roc_auc"]
+        if evaluate_test:
+            test_tox = train.evaluate_toxicity(model, tox["test"], device)
+            row["tox_macro_roc_auc"] = test_tox["macro_roc_auc"]
+            row["tox_macro_pr_auc"] = test_tox["macro_pr_auc"]
+            row["tox_per_endpoint"] = json.dumps(test_tox["per_endpoint"])
     if needs_affinity:
         subsets = adata.kiba_subsets(affinity_split, seed, bundle["n_pairs"])
         aff = adata.loaders_for(
             bundle["kiba_tokens"] if use_tokens else bundle["kiba_graphs"],
             subsets, batch_size=batch_size, seed=seed, shuffle_train=False,
         )
-        test_aff = train.evaluate_affinity(model, aff["test"], bundle["protein_emb"], device)
-        row.update(
-            {
-                "affinity_n_test": test_aff["n"],
-                "affinity_rmse": test_aff["rmse"],
-                "affinity_pearson_r": test_aff["pearson_r"],
-                "affinity_spearman_rho": test_aff["spearman_rho"],
-                "affinity_ci": test_aff["ci"],
-            }
-        )
+        best_record = next(r for r in outcome["history"]
+                           if r["epoch"] == outcome["best_epoch"])
+        row["valid_affinity_pearson_r"] = best_record["valid_pearson"]
+        if evaluate_test:
+            test_aff = train.evaluate_affinity(
+                model, aff["test"], bundle["protein_emb"], device)
+            row.update(
+                {
+                    "affinity_n_test": test_aff["n"],
+                    "affinity_rmse": test_aff["rmse"],
+                    "affinity_pearson_r": test_aff["pearson_r"],
+                    "affinity_spearman_rho": test_aff["spearman_rho"],
+                    "affinity_ci": test_aff["ci"],
+                }
+            )
 
     name = checkpoint_name(config, seed, affinity_split, loss_weight)
     if name and not bundle.get("no_checkpoints"):
@@ -214,6 +248,130 @@ def run_one(
     del model
     torch.cuda.empty_cache()
     return row
+
+
+def single_trial_paths(config: str, seed: int, loss_weight: float) -> tuple[Path, Path]:
+    """Give every exact cell its own files, including the historical default weight."""
+    weight_tag = (f"{loss_weight:.12g}".replace("-", "m").replace(".", "p")
+                  .replace("+", ""))
+    stem = f"shared_encoder_trial_{config}_seed{seed}_lossw{weight_tag}"
+    return METRICS_CSV.with_name(stem + ".csv"), METRICS_CSV.with_name(stem + ".json")
+
+
+def weight_selection_paths() -> tuple[Path, Path]:
+    return (METRICS_CSV.with_name("shared_encoder_C_weight_selection_valid_only.csv"),
+            METRICS_CSV.with_name("shared_encoder_C_weight_selection_valid_only.json"))
+
+
+def json_safe(value):
+    if isinstance(value, dict):
+        return {k: json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(v) for v in value]
+    if isinstance(value, (float, np.floating)) and not np.isfinite(value):
+        return None
+    return value
+
+
+def validate_trial_args(args: argparse.Namespace) -> None:
+    if (args.trial_config is None) != (args.seed is None):
+        raise SystemExit("--trial-config and --seed must be provided together")
+    if args.seed is not None and args.seed < 0:
+        raise SystemExit("--seed must be non-negative")
+    if not np.isfinite(args.loss_weight) or args.loss_weight < 0:
+        raise SystemExit("--loss-weight must be finite and non-negative")
+    if args.select_c_loss_weight and args.trial_config is not None:
+        raise SystemExit("--select-c-loss-weight cannot be combined with --trial-config")
+    if args.select_c_loss_weight and args.loss_weight != 1.0:
+        raise SystemExit("--loss-weight is selected by --select-c-loss-weight")
+    if args.trial_config in ("A", "B") and args.loss_weight != 1.0:
+        raise SystemExit("--loss-weight only applies to config C")
+    if args.trial_config is None and not args.select_c_loss_weight \
+            and args.loss_weight != 1.0:
+        raise SystemExit("--loss-weight requires --trial-config C")
+
+
+def run_single_trial(args: argparse.Namespace, device: str) -> int:
+    """Run one A/B/C cell at the pre-registered matched budget, with isolated outputs."""
+    paths.ensure_dirs()
+    bundle = load_bundle(device, need_tokens=False)
+    bundle["no_checkpoints"] = True
+    config = args.trial_config
+    loss_weight = args.loss_weight if config == "C" else 1.0
+    affinity_split = "random" if config in ("B", "C") else None
+    row = run_one(
+        config, seed=args.seed, affinity_split=affinity_split,
+        loss_weight=loss_weight, bundle=bundle, device=device, epochs=60,
+        batch_size=256, patience_override=10, evaluate_test=True,
+    )
+    csv_path, json_path = single_trial_paths(config, args.seed, loss_weight)
+    pd.DataFrame([row]).to_csv(csv_path, index=False)
+    metadata = {
+        "config": config,
+        "seed": args.seed,
+        "encoder": "GIN (scratch)",
+        "tasks": {"A": "Tox21 toxicity only", "B": "KIBA affinity only",
+                  "C": "Tox21 + KIBA sequential shared encoder"}[config],
+        "tox_split": TOX_SPLIT if config in ("A", "C") else None,
+        "affinity_split": affinity_split,
+        "loss_weight": loss_weight if config == "C" else None,
+        "configured_epochs": 60,
+        "patience": 10,
+        "batch_size": 256,
+        "validation_objective": row["validation_objective"],
+        "protocol_notes": {
+            "A": "same GIN/Tox21 objective as original A; standardized to 60 epochs, patience 10, batch 256 (original cap 150, patience 15, default batch 512)",
+            "B": "same GIN/KIBA-random objective as original B; standardized batch 256 (original default batch 512; 60 epochs/patience 10 retained)",
+            "C": "original sequential shared-encoder path and validation objective; standardized batch 256 (original default batch 512; 60 epochs/patience 10 retained)",
+        }[config],
+        "update_protocol": ("one task's batches and gradients at a time" if config in ("A", "B")
+                            else "toxicity batches first, then affinity batches; separate optimizer steps"),
+        "test_used_for_weight_selection": False,
+        "checkpoint_written": False,
+        "result_files": {"csv": str(csv_path), "json": str(json_path)},
+    }
+    json_path.write_text(json.dumps(
+        json_safe({"experiment_config": metadata, "result": row}), indent=2,
+        allow_nan=False) + "\n", encoding="utf-8")
+    print(f"Wrote {csv_path} and {json_path}")
+    return 0
+
+
+def select_c_loss_weight(device: str) -> int:
+    """Select non-default C weight by mean validation objective; never evaluate test."""
+    paths.ensure_dirs()
+    bundle = load_bundle(device, need_tokens=False)
+    bundle["no_checkpoints"] = True
+    rows = []
+    for weight in ADJUSTED_LOSS_WEIGHTS:
+        for seed in paths.SEEDS:
+            rows.append(run_one(
+                "C", seed=seed, affinity_split="random", loss_weight=weight,
+                bundle=bundle, device=device, epochs=60, batch_size=256,
+                patience_override=10, evaluate_test=False,
+            ))
+    frame = pd.DataFrame(rows)
+    means = frame.groupby("loss_weight")["best_validation_objective"].mean()
+    selected = float(means.idxmax())
+    csv_path, json_path = weight_selection_paths()
+    frame.to_csv(csv_path, index=False)
+    config = {
+        "config": "C",
+        "selection_rule": "maximize mean validation objective (Tox21 macro ROC-AUC + KIBA Pearson r) over seeds 0-4",
+        "candidate_weights": list(ADJUSTED_LOSS_WEIGHTS),
+        "selected_loss_weight": selected,
+        "validation_objective_by_weight": {str(float(w)): float(v) for w, v in means.items()},
+        "seeds": list(paths.SEEDS),
+        "configured_epochs": 60,
+        "patience": 10,
+        "batch_size": 256,
+        "test_evaluated": False,
+        "result_files": {"csv": str(csv_path), "json": str(json_path)},
+    }
+    json_path.write_text(json.dumps({"experiment_config": config}, indent=2) + "\n",
+                         encoding="utf-8")
+    print(f"Validation-only selected C loss weight={selected:g}; wrote {csv_path} and {json_path}")
+    return 0
 
 
 def load_bundle(device: str, need_tokens: bool) -> dict:
@@ -266,8 +424,14 @@ def load_bundle(device: str, need_tokens: bool) -> dict:
 
 def main() -> int:
     args = parse_args()
+    validate_trial_args(args)
     paths.ensure_dirs()
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
+    if args.select_c_loss_weight:
+        return select_c_loss_weight(device)
+    if args.trial_config is not None:
+        return run_single_trial(args, device)
+
     seeds = (0,) if args.smoke else paths.SEEDS
     epochs = 2 if args.smoke else args.epochs
     sweep_seeds = seeds[: 1 if args.smoke else args.sweep_seeds]

@@ -1,0 +1,12 @@
+comparison,metric,n,mean,sample_sd
+C_tuned_minus_C_default,tox_macro_roc_auc,5,0.03006899984666933,0.02193174175811014
+C_tuned_minus_C_default,tox_macro_pr_auc,5,0.019058184811274213,0.02405134335076282
+C_tuned_minus_C_default,affinity_pearson_r,5,0.02122277021408081,0.07956765033280427
+C_tuned_minus_C_default,affinity_rmse,5,-0.003523719310760498,0.14289279076274058
+C_tuned_minus_C_default,affinity_ci,5,0.011021673336674743,0.027443183420059726
+C_tuned_minus_C_default,affinity_spearman_rho,5,0.021820505844239425,0.054650597471287095
+pcgrad_minus_joint,tox_macro_roc_auc,5,-0.006886495412373139,0.01898583522166903
+pcgrad_minus_joint,tox_macro_pr_auc,5,-0.012163578529335656,0.03627872896556036
+pcgrad_minus_joint,affinity_pearson_r,5,-0.004546892642974853,0.02311913323745128
+pcgrad_minus_joint,affinity_rmse,5,0.013327765464782714,0.03439725493527445
+pcgrad_minus_joint,affinity_ci,5,0.00011558660024180156,0.006200889197659657

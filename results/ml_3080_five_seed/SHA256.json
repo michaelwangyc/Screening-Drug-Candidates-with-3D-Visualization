@@ -1,0 +1,12 @@
+{
+  ".gitattributes": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9",
+  "formal_per_seed.csv": "febaedefe7387668ceb050117d6d7309f03fe23cc2c1ffebb6c22fc1bc652fcc",
+  "paired_differences.csv": "2f9952de2689aeb2115a9c7496da392d0a51659db878d35991ff7ccaf9893a43",
+  "paired_summary.csv": "b012010a8404e37d1debca2ce5e51e087b6f66aac0bf5a9f04ce249a08ea25b7",
+  "protocol.json": "c5c4c065734c93725ac390df474c3c28c1584e1bb342b7da85e684b659f1617b",
+  "README.md": "50f45b587b502244bbfa0b0e4b589bdca89172da9532b828efa6389c922f9aa7",
+  "summary.csv": "ab7bd59a1fa35b176897cbcf8872d2e4f3802bbbce2f6972087f33badf702b2a",
+  "validation_selection.csv": "9818f93bb7e5a2a4bd70606722b61c8075fdf391cf4fe8c7579da347e3129474",
+  "validation_summary.csv": "4a03f28bd37f9ed888f7bbf6328755bacb9d41164eb2c0f82b197cb004ec7f23",
+  "verify.py": "bbec1c89d1405528171a63482e036dcc6f492562d2511859f6b3121730b474c4"
+}

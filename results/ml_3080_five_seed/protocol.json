@@ -1,0 +1,70 @@
+{
+  "base_head": "f36719d59e970a8ef4b5965aa660a5310c92c754",
+  "branch": "Michael",
+  "selected_loss_weight": 0.5,
+  "candidate_weights": [
+    0.1,
+    0.5,
+    2.0,
+    5.0
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "selection_test_evaluated": false,
+  "formal_models_retrained": true,
+  "batch_size": 256,
+  "epochs_cap": 60,
+  "patience": 10,
+  "tox_split": "scaffold",
+  "affinity_split": "random",
+  "optimizer": "AdamW",
+  "lr": 0.001,
+  "weight_decay": 1e-05,
+  "grad_clip": 5.0,
+  "amp": "bfloat16",
+  "environment": {
+    "os": "Windows 11 x64",
+    "python": "3.11.0",
+    "gpu": "NVIDIA GeForce RTX 3080 10 GiB",
+    "driver": "610.47",
+    "torch": "2.14.1+cu126",
+    "torch_cuda": "12.6",
+    "torch_geometric": "2.8.1",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.9.1",
+    "rdkit": "2026.9.1",
+    "PyTDC": "0.4.1"
+  },
+  "source_lf_sha256": {
+    "src/20_shared_encoder_ablation.py": "e5cfe0c610c09005b5662c516b6847c4e16ee084d1ed0d312035f4532a1f8df1",
+    "src/39_multitask_fix.py": "439ca768edab53253461d7f9bacad0d6fb8d81bb21d95e22a07c809db09f3516",
+    "src/tox21lib/train.py": "eb12ec66615c27062730b74b9c9a02bb0ce13516494469b0a070afdbe0a404a0",
+    "src/tox21lib/multitask.py": "0630dc88420fccf0ad50535e0abb4b094f67e25cad141e9c4c06b50bf9364900"
+  },
+  "data_sha256": {
+    "data/processed/esm2_t33_650M_UR50D.npz": "8a1545e5b37fc4bde713464703cd55fb863d996b77afd8412057470f584e2463",
+    "data/processed/tox21_clean.parquet": "812e1d467d2e69f309124050d7db023266c4b75cb6e8d03648df1fc4c1ff64a4",
+    "data/processed/tox21_wide.parquet": "825e0d85f5cb42b52c7bdc35d94b275ad3e59ea1956200bdf7308a396ff81b63",
+    "data/raw/kiba.tab": "eb77bed3ba64cc0cd07e05ff7f4b94f94a866a54cf673bb2c798cfeb0ebe2322",
+    "data/raw/tox21.tab": "c32b1df7bcbe09101a4e20977a9ecc491f5707ca3ddc6afb1b507bfd4952fba7"
+  },
+  "split_sha256": {
+    "splits/scaffold_split_seed0.csv": "6fce45b7ae790ed0e52586a3dacf401bd037effe8def3dbfbeb7606eb1a0cdf5",
+    "splits/scaffold_split_seed1.csv": "b01968c16e821ce202518e314b6db3a6b9b974cd76e5e9958b0fff02c01b839b",
+    "splits/scaffold_split_seed2.csv": "832f6e9352d8071a0620a27cf6caac4356d86b1714fa1ef2f2c21461231cbba5",
+    "splits/scaffold_split_seed3.csv": "8ef33fbfe0853409d180ca975246abe10a66436cd98c59acdfe1d904983782c6",
+    "splits/scaffold_split_seed4.csv": "37decab9bbc9f34fb0a7b09d6dc6d62cf6f56438f1a7fab9317ba2c8eae199e7",
+    "splits/kiba_random_seed0.csv": "bcd6908ad205aed63a16a59669abf3890f350de0eef3271e132c5f3801970ac7",
+    "splits/kiba_random_seed1.csv": "820c34030b5539c2525a1eef524710388245fbf160f3c1791ea84542f255093a",
+    "splits/kiba_random_seed2.csv": "e424d4e771718dff469655e8899685b371976ba527105128d36664959babded7",
+    "splits/kiba_random_seed3.csv": "49323b370e4b1ae366418b3dd1e3c9ca4847c15957827ebd93dd7882f49f1def",
+    "splits/kiba_random_seed4.csv": "4aa321d118e4d93100f17cf10bedc25c2e3b6c98fa277883ee15d5d416d1b5b6"
+  }
+}
