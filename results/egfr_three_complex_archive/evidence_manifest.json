@@ -1,0 +1,175 @@
+{
+  "title": "Human EGFR three-complex docking archive",
+  "base_commit": "679229c0d686044e33116cbe7cdba506758bef82",
+  "scope": "Public human EGFR (UniProt P00533, TaxID 9606) co-crystal structures only: 3POZ, 3W33, 8A27.",
+  "files_in_this_patch": [
+    "README.md",
+    "three_complex_summary.csv",
+    "diffdock_per_pose.csv",
+    "evidence_manifest.json"
+  ],
+  "vina_comparison": {
+    "source": "existing results/self_docking.csv, seed=0 rows; no Vina rerun in this archive step",
+    "pocket_condition": "Vina uses cognate crystal-ligand-defined search box (known-pocket); box center/size documented in staged input manifest",
+    "actual_modes": {
+      "3POZ": 9,
+      "3W33": 8,
+      "8A27": 9
+    }
+  },
+  "diffdock": {
+    "condition": "blind whole-protein; no pocket/native ligand coordinates supplied to inference",
+    "image": "rbgcsail/diffdock@sha256:1b7bb3adb332fdc9648a0ec53dec2f790cfbb816d7478d2bd93f1cdea3b269f0",
+    "samples_per_complex": 10,
+    "attempt_denominator": 3,
+    "successful_inferences": 3,
+    "failed_inferences": 0,
+    "reported_runtimes_seconds": {
+      "3POZ": 65.44360489991959,
+      "3W33": 74.03,
+      "8A27": 72.13
+    },
+    "exact_command_and_environment_logs": "Verified external handoff archives evidence.zip and logs.zip; archive hashes below.",
+    "runtime_source_3POZ": {
+      "source_file": "inference_execution.json",
+      "source_sha256": "91d0b3a76904aafc6417d80ce4a09a39f834766818be0b7cf2315769e31ffb8e",
+      "wall_clock_seconds": 65.44360489991959,
+      "status": "source archive member hash verified by coordinator"
+    }
+  },
+  "paired_metrics": {
+    "rmsd": "RDKit CalcRMS, symmetry-corrected heavy atoms, in-place, no alignment",
+    "success_cutoff_A": 2.0,
+    "top1": "rank 1",
+    "best_of_available_common_k": {
+      "3POZ": 9,
+      "3W33": 8,
+      "8A27": 9
+    },
+    "diffdock_rank10": "supplemental, excluded from paired k where k=9; for 3W33 best-of-9 is rank 2 and equals best-of-8",
+    "posebusters": "PoseBusters 0.6.5; PB validity is conjunction of non-RMSD boolean checks; RMSD criterion reported separately",
+    "thresholds": {
+      "relative_vdw_distance_clash_cutoff": 0.75,
+      "volume_overlap_cutoff": 0.075,
+      "volume_vdw_scale": 0.8
+    }
+  },
+  "failure_denominators": {
+    "eligible_complexes_per_method": 3,
+    "vina_seed0_rows": 3,
+    "diffdock_attempted": 3,
+    "diffdock_completed": 3,
+    "diffdock_inference_failure": 0,
+    "diffdock_pose_slots": 30,
+    "posebusters_evaluable_reported": 30,
+    "posebusters_pass": 19,
+    "posebusters_fail": 11
+  },
+  "raw_pose_hashes": {
+    "3POZ": "all ten per-pose SDF SHA-256 verified in accepted handoff",
+    "3W33": "All ten original SDF hashes verified and included in diffdock_per_pose.csv.",
+    "8A27": "All ten original SDF hashes verified and included in diffdock_per_pose.csv."
+  },
+  "reference_controls": {
+    "3W33": {
+      "ligand_instance": "W19/A1101",
+      "inchikey": "QHUDPFOODLMGQO-UHFFFAOYSA-N",
+      "chain": "A",
+      "reference_sha256_crlf": "5842437a197c11750841210c7dc9d785b59f95f136b44762b1da18ff9ff47ee8",
+      "receptor_sha256_crlf": "3aab8865d28a611f20c9b28f43f1b31150195bd7dcba75738e5bfc63fa3de404",
+      "centroid_A": [
+        16.512057142857145,
+        33.59397142857143,
+        12.244885714285711
+      ],
+      "failed_checks": [],
+      "minimum_protein_distance_A": 2.906986928075184,
+      "pb_valid": true,
+      "altloc_records": 56,
+      "coordinate_check": "reference bounding box matches metadata; inference uses original receptor; no alignment"
+    },
+    "8A27": {
+      "ligand_instance": "KY9/A1102",
+      "inchikey": "PPUARJAODGRSLP-WJOKGBTCSA-N",
+      "chain": "A",
+      "reference_sha256_crlf": "389b68d49a4a11edcbca278908e837992061b8845d5c95dab97f44a8fdd09227",
+      "receptor_sha256_crlf": "c1b7663fa0bafe989cc5bfabb2731e58a8301ad009d4f339a2cab4aa3016da30",
+      "centroid_A": [
+        23.814833333333336,
+        -10.622104166666666,
+        -11.554249999999998
+      ],
+      "failed_checks": [],
+      "minimum_protein_distance_A": 2.8469917456852607,
+      "pb_valid": true,
+      "altloc_records": 280,
+      "coordinate_check": "reference bounding box matches metadata; inference uses original receptor; no alignment"
+    }
+  },
+  "selftest_claims_from_received_json": "SciPy cdist agreement within 1e-10; PoseBusters distances within 1e-8; threshold decisions agree; prior artifacts unchanged.",
+  "known_limits": [
+    "Original SDFs, commands and logs are retained in the separately hash-verified handoff ZIPs.",
+    "Vina is known-pocket while DiffDock is blind whole-protein docking; score values are not on a shared scale.",
+    "8A27 reference self-control passes while predictions are displaced and collision-invalid; this does not establish any alternative biological pocket.",
+    "Historical Vina rows are seed 0 from the existing benchmark, not newly rerun or configured to guarantee the same number of modes across complexes."
+  ],
+  "received_archives": {
+    "poses.zip": {
+      "sha256": "875b538c3bc3953989decfcfcd4d6c15c2234b12137e135c67d6af344bc6333f",
+      "verified": "coordinator verified every member SHA-256",
+      "members": "20 source poses: rank 1\u201310 for 3W33 and 8A27"
+    },
+    "evidence.zip": {
+      "sha256": "af903e3a522180542be12840aa82aac52d8022e07134e5d9016f98077a250907",
+      "verified": "coordinator verified every member SHA-256"
+    },
+    "logs.zip": {
+      "sha256": "2979131843af525a95f87f19ed21021ef355f196628eaa2c786545169bca7388",
+      "verified": "coordinator verified every member SHA-256"
+    }
+  },
+  "vina_runs_3POZ": {
+    "existing_seed0": {
+      "source": "results/self_docking.csv",
+      "seed": 0,
+      "top1_rmsd_A": 1.019,
+      "best_of_available_9_rmsd_A": 1.019,
+      "run_identity": "historical five-seed benchmark row; distinct run",
+      "vina_seed": 1
+    },
+    "independent_seed1": {
+      "source": "Separate Application CPU run; underlying provenance retained in the Application handoff.",
+      "seed": 1,
+      "top1_rmsd_A": 1.0122380898302425,
+      "best_of_9_rmsd_A": 1.0122380898302425,
+      "runtime_seconds": 118.776,
+      "run_identity": "separate CPU Vina rerun; not the seed-0 benchmark row"
+    }
+  },
+  "accepted_3POZ_diffdock": {
+    "runtime_seconds": 65.44360489991959,
+    "rank2_is_best_of_9": true,
+    "top1_rmsd_A": 0.5103275001099005,
+    "best_of_9_rmsd_A": 0.448775815853235,
+    "best_rank_within_first_9": 2,
+    "rank10_rmsd_A": 0.6605977592103114,
+    "source": "verified ranked pose members and inference_execution.json"
+  },
+  "next_batch_preflight": {
+    "status": "prepared_not_run",
+    "scope": "remaining human EGFR public co-crystals from the existing 20-entry receptor benchmark; 3POZ,3W33,8A27 already processed",
+    "eligible_count": 17,
+    "attempted": 0,
+    "pending": 17,
+    "dedupe_check": {
+      "unique_pdb_ids": 17,
+      "unique_receptor_sha256": 17,
+      "unique_ligand_sha256": 17,
+      "unique_ligand_inchikey": 17
+    },
+    "failure_denominator": "17 eligible per method; preserve one outcome per complex: preparation_failed, runtime_failed, no_pose, unreadable_pose, scored. Paired RMSD denominator is successes from both methods over all 17; PoseBusters keeps attempted/evaluable/unevaluable/generated-pose denominators separate. Existing Vina seed0 is already present 17/17; no Vina or DiffDock batch launched in this preflight.",
+    "aggregation_caveat": "Exact ligand InChIKeys are unique 17/17, but close analog series and kinase mutants are not independent chemotypes; report strata/family grouping.",
+    "candidate_detail_sheet": "next_human_egfr_17_preflight.csv (handoff attachment; not included in project patch)",
+    "candidate_detail_sheet_sha256": "312773039eddd7c70613630153789efd8b89866484ee50104788ff3ab37c60ad"
+  }
+}

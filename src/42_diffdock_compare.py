@@ -35,13 +35,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 from rdkit import Chem, RDLogger
 
@@ -156,6 +156,26 @@ def run_diffdock(input_csv: Path, out_dir: Path, batch_size: int) -> str:
     return log
 
 
+_RANKED_POSE_RE = re.compile(r"^rank(?P<rank>\d+)(?:_confidence[^/]*)?\.sdf$", re.IGNORECASE)
+
+
+def ranked_pose_files(folder: Path) -> list[tuple[int, Path, int]]:
+    """Select one candidate per numeric rank, preferring rankN.sdf aliases."""
+    grouped: dict[int, list[Path]] = {}
+    for path in folder.glob("rank*.sdf"):
+        match = _RANKED_POSE_RE.fullmatch(path.name)
+        if match is not None:
+            grouped.setdefault(int(match.group("rank")), []).append(path)
+
+    ranked = []
+    for rank, candidates in sorted(grouped.items()):
+        canonical = f"rank{rank}.sdf"
+        candidates.sort(key=lambda p: (p.name.casefold() != canonical.casefold(),
+                                       p.name.casefold()))
+        ranked.append((rank, candidates[0], len(candidates) - 1))
+    return ranked
+
+
 def score_diffdock(out_dir: Path, rows: pd.DataFrame) -> list[dict]:
     """RMSD of DiffDock's ranked poses, using the project's own RMSD function."""
     records = []
@@ -168,30 +188,31 @@ def score_diffdock(out_dir: Path, rows: pd.DataFrame) -> list[dict]:
                 raise FileNotFoundError(f"no output folder for {name}")
             crystal = docking.load_crystal_ligand(
                 SETS[row["set"]] / name / f"{name}_ligand.sdf")
-            # DiffDock writes rank1.sdf, rank2.sdf ... plus *_confidence*.sdf
-            # duplicates; the bare rankN files are the ranked set.
-            poses = sorted(
-                (p for p in folder.glob("rank*.sdf") if "confidence" not in p.name),
-                key=lambda p: int("".join(c for c in p.stem if c.isdigit()) or 0))
-            if not poses:
+            ranked = ranked_pose_files(folder)
+            if not ranked:
                 raise FileNotFoundError(f"no rank*.sdf in {folder}")
-            rmsds = []
-            for pose in poses:
+            scored = []
+            for rank, pose, _duplicates in ranked:
                 mol = Chem.MolFromMolFile(str(pose), removeHs=True)
                 if mol is None:
                     continue
                 from rdkit.Chem import rdMolAlign
-                rmsds.append(float(rdMolAlign.CalcRMS(mol, crystal)))
-            if not rmsds:
+                scored.append((rank, float(rdMolAlign.CalcRMS(mol, crystal))))
+            rmsd_by_rank = dict(scored)
+            if not rmsd_by_rank:
                 raise RuntimeError("no pose could be read back")
+            if 1 not in rmsd_by_rank:
+                raise RuntimeError("rank 1 pose is missing or unreadable")
+            best_rank, best_rmsd = min(scored, key=lambda item: item[1])
             rec.update({
-                "diffdock_n_poses": len(rmsds),
-                "diffdock_top_rmsd": rmsds[0],
-                "diffdock_best_of_poses_rmsd": min(rmsds),
-                "diffdock_best_pose_rank": int(np.argmin(rmsds)) + 1,
-                "diffdock_top_success": bool(rmsds[0] <= docking.SUCCESS_RMSD),
-                "diffdock_best_of_success": bool(
-                    min(rmsds) <= docking.SUCCESS_RMSD),
+                "diffdock_n_poses": len(ranked),
+                "diffdock_n_readable_poses": len(scored),
+                "diffdock_n_duplicate_rank_files": sum(n for _, _, n in ranked),
+                "diffdock_top_rmsd": rmsd_by_rank[1],
+                "diffdock_best_of_poses_rmsd": best_rmsd,
+                "diffdock_best_pose_rank": best_rank,
+                "diffdock_top_success": bool(rmsd_by_rank[1] <= docking.SUCCESS_RMSD),
+                "diffdock_best_of_success": bool(best_rmsd <= docking.SUCCESS_RMSD),
             })
         except Exception as exc:
             rec["diffdock_error"] = f"{type(exc).__name__}: {exc}"
