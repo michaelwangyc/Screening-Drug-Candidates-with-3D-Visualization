@@ -137,6 +137,22 @@ export const getStructures = () =>
   get<{ n_structures: number; structures: { pdb_id: string; receptor: string; ligand: string }[] }>(
     "/api/structures",
   );
+export interface PredictedPose {
+  pdb_id: string;
+  method: string;
+  rank: number;
+  posebusters_valid: boolean;
+  posebusters_checks_passed: number;
+  posebusters_checks_total: number;
+  receptor: string;
+  ligand: string;
+}
+
+export const getPredictedPose = (smiles: string, targetId: string) =>
+  get<{ pose: PredictedPose | null }>(
+    `/api/predicted-pose?${new URLSearchParams({ smiles, target_id: targetId })}`,
+  );
+
 export const structureUrl = (path: string) => `${BASE}${path}`;
 
 export async function submitScreen(

@@ -199,3 +199,47 @@ def structure_receptor(pdb_id: str) -> Response:
 def structure_ligand(pdb_id: str) -> Response:
     return Response(content=_structure_file(pdb_id, "ligand").read_text(),
                     media_type="chemical/x-mdl-sdfile")
+
+
+# A single frozen prediction from the independently verified EGFR pilot.
+# Reference co-crystal assets continue to use the separate /api/structures routes.
+_PREDICTION_DIR = ROOT / "receptors" / "benchmark_v2"
+_PREDICTION_FILES = {
+    "receptor": ("3POZ_receptor.pdb", "chemical/x-pdb"),
+    "ligand": ("3POZ_diffdock_rank1.sdf", "chemical/x-mdl-sdfile"),
+}
+
+
+@app.get("/api/predicted-pose")
+def predicted_pose(smiles: str, target_id: str) -> dict:
+    from rdkit import Chem
+
+    molecule = Chem.MolFromSmiles(smiles)
+    if molecule is None:
+        raise HTTPException(status_code=422, detail="Could not parse the molecule.")
+    if target_id != "P00533" or Chem.MolToInchiKey(molecule) != "ZYQXEVJIFYIBHZ-UHFFFAOYSA-N":
+        return {"pose": None}
+    if not all((_PREDICTION_DIR / name).is_file() for name, _ in _PREDICTION_FILES.values()):
+        raise HTTPException(status_code=503, detail="Archived pose assets are unavailable.")
+    return {"pose": {
+        "pdb_id": "3POZ",
+        "method": "DiffDock",
+        "rank": 1,
+        "posebusters_valid": True,
+        "posebusters_checks_passed": 27,
+        "posebusters_checks_total": 27,
+        "receptor": "/api/predicted-pose/3POZ/receptor",
+        "ligand": "/api/predicted-pose/3POZ/ligand",
+    }}
+
+
+@app.get("/api/predicted-pose/3POZ/{kind}")
+def predicted_pose_asset(kind: str) -> Response:
+    asset = _PREDICTION_FILES.get(kind)
+    if asset is None:
+        raise HTTPException(status_code=404, detail="Unknown archived pose asset.")
+    name, media_type = asset
+    path = _PREDICTION_DIR / name
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Archived pose asset is unavailable.")
+    return Response(content=path.read_bytes(), media_type=media_type)

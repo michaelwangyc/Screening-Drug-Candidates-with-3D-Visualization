@@ -223,7 +223,7 @@ export default function App() {
               onSelect={setSelected}
               onHover={(r) => r && setFocus(r)}
             />
-            <MoleculeDetail row={focus} endpoints={result.endpoints} threshold={result.domain_threshold} />
+            <MoleculeDetail row={focus} endpoints={result.endpoints} threshold={result.domain_threshold} targetId={result.target_id} />
           </section>
 
           <section className="table-wrap">

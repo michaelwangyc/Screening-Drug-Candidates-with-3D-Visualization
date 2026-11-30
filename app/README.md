@@ -84,6 +84,15 @@ the application labels toxicity scores as uncalibrated.
    [EGFR evaluation data](../results/egfr_formal_evaluation/). The report
    describes 20 structures and the known-pocket Vina and blind DiffDock conditions.
 
+To verify the archived prediction, paste the ligand SMILES recorded in
+[`receptors/benchmark_v2/3POZ.json`](../receptors/benchmark_v2/3POZ.json),
+screen against `P00533`, and open that row. The 3D panel loads the actual
+rank-1 DiffDock prediction and reports 27/27 non-RMSD PoseBusters checks passed.
+The checked-in SDF is the RTX 3080 output, SHA-256
+`b4f054ef0fef5f4b5acf21a7696d7a4d825ec71dbb7a6aabf6c1d928bc40cbaf`.
+See the [pilot archive](../results/egfr_three_complex_archive/) for scoring.
+Selecting an unrelated molecule shows that no prediction is available.
+
 ## Endpoints
 
 | Method | Path | Purpose |
@@ -95,6 +104,7 @@ the application labels toxicity scores as uncalibrated.
 | GET | `/api/screen/{job_id}` | poll; `status` is `running`, `done` or `error` |
 | GET | `/api/molecule?smiles=` | 2D SVG, atom attribution, nearest neighbour |
 | GET | `/api/structures` | co-crystal structures available for the 3D view |
+| GET | `/api/predicted-pose?smiles=…&target_id=…` | archived pose and validation status for an exact molecule–target match |
 
 Jobs are held in a dictionary and are lost when the server restarts; the 404
 response says so instead of pretending the job never existed. Batches larger
@@ -107,12 +117,9 @@ track of which rows ran.
   Neither earns its place here: inference is a few seconds for a few hundred
   molecules, and persistence would add operational surface without changing any
   answer the tool gives.
-- **No live docking.** The 3D panel shows a reference co-crystal — receptor
-  plus its own crystal ligand — not a docked pose of the queried molecule.
-  Docking takes tens of seconds per molecule, so it runs offline through
-  `src/41_docking_scaleup.py`. The panel says this on screen; implying the
-  displayed pose belongs to the query would be the easiest way for it to
-  mislead.
+- **Docking runs offline.** The viewer can load the archived 3POZ DiffDock
+  prediction for its exact molecule and EGFR. Other rows with no matching
+  prediction show a separate reference co-crystal and a no-prediction message.
 - **Plotly replaced by hand-written SVG.** The only interactions needed are
   hover and rectangle selection, and a dependency-free plot was worth more than
   a configurable one.

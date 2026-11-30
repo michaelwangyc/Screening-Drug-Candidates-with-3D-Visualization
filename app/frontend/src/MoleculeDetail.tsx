@@ -10,19 +10,22 @@ import { useEffect, useRef, useState } from "react";
 import { createViewer } from "3dmol";
 import {
   getMolecule,
+  getPredictedPose,
   getStructures,
   structureUrl,
   type MoleculeDetail as Detail,
   type ScreenRow,
+  type PredictedPose,
 } from "./api";
 
 interface Props {
   row: ScreenRow | null;
   endpoints: string[];
   threshold: number;
+  targetId: string | null;
 }
 
-export function MoleculeDetail({ row, endpoints, threshold }: Props) {
+export function MoleculeDetail({ row, endpoints, threshold, targetId }: Props) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -107,7 +110,7 @@ export function MoleculeDetail({ row, endpoints, threshold }: Props) {
           <h3>Toxicity endpoints</h3>
           <EndpointTable row={row} endpoints={endpoints} />
 
-          <PocketView />
+          <PocketView key={JSON.stringify([row.smiles, targetId])} smiles={row.smiles} targetId={targetId} />
         </>
       )}
     </aside>
@@ -205,21 +208,32 @@ function EndpointTable({ row, endpoints }: { row: ScreenRow; endpoints: string[]
   );
 }
 
-/**
- * 3Dmol.js view of a co-crystal structure.
- *
- * The docked pose of the *queried* molecule is not shown, because docking takes
- * tens of seconds per molecule and is not wired into the request path. What is
- * shown is the reference co-crystal: receptor plus its crystal ligand. Claiming
- * otherwise would be the easiest way for this panel to mislead.
- */
-function PocketView() {
+/** 3Dmol.js viewer for exact archived predictions and reference co-crystals. */
+function PocketView({ smiles, targetId }: { smiles: string; targetId: string | null }) {
+  const [prediction, setPrediction] = useState<PredictedPose | null>(null);
+  const [predictionStatus, setPredictionStatus] = useState(targetId ? "Checking archived predictions…" : "Select a target to look up predicted poses.");
+
   const host = useRef<HTMLDivElement>(null);
   const [structures, setStructures] = useState<{ pdb_id: string; receptor: string; ligand: string }[]>(
     [],
   );
   const [chosen, setChosen] = useState<string>("");
   const [note, setNote] = useState<string>("");
+
+  useEffect(() => {
+    if (!targetId) return;
+    let cancelled = false;
+    getPredictedPose(smiles, targetId)
+      .then(({ pose }) => {
+        if (cancelled) return;
+        setPrediction(pose);
+        setPredictionStatus(pose ? "" : "No archived predicted pose for this molecule and target.");
+      })
+      .catch((error: Error) => {
+        if (!cancelled) setPredictionStatus(`Prediction lookup failed: ${error.message}`);
+      });
+    return () => { cancelled = true; };
+  }, [smiles, targetId]);
 
   useEffect(() => {
     getStructures()
@@ -232,16 +246,16 @@ function PocketView() {
   }, []);
 
   useEffect(() => {
-    if (!chosen || !host.current) return;
-    const entry = structures.find((s) => s.pdb_id === chosen);
+    if (!host.current) return;
+    const entry = prediction ?? structures.find((s) => s.pdb_id === chosen);
     if (!entry) return;
     let viewer: { clear: () => void } | null = null;
     let cancelled = false;
 
     (async () => {
       const [receptor, ligand] = await Promise.all([
-        fetch(structureUrl(entry.receptor)).then((r) => r.text()),
-        fetch(structureUrl(entry.ligand)).then((r) => r.text()),
+        fetch(structureUrl(entry.receptor)).then(readStructure),
+        fetch(structureUrl(entry.ligand)).then(readStructure),
       ]);
       if (cancelled || !host.current) return;
       host.current.innerHTML = "";
@@ -259,12 +273,16 @@ function PocketView() {
       cancelled = true;
       viewer?.clear();
     };
-  }, [chosen, structures]);
+  }, [chosen, prediction, structures]);
 
   return (
     <>
-      <h3>Binding site (reference co-crystal)</h3>
-      {structures.length > 0 && (
+      <h3>{prediction ? "Predicted binding pose" : "Binding site (reference co-crystal)"}</h3>
+      {predictionStatus && <p aria-live="polite">{predictionStatus}</p>}
+      {prediction && (
+        <p>{prediction.method} · rank {prediction.rank} · {prediction.pdb_id} · PoseBusters {prediction.posebusters_valid ? "passed" : "failed"} ({prediction.posebusters_checks_passed}/{prediction.posebusters_checks_total} non-RMSD checks)</p>
+      )}
+      {!prediction && structures.length > 0 && (
         <select value={chosen} onChange={(e) => setChosen(e.target.value)}>
           {structures.map((s) => (
             <option key={s.pdb_id} value={s.pdb_id}>
@@ -276,9 +294,16 @@ function PocketView() {
       <div ref={host} className="viewer3d" />
       {note && <p className="muted small">{note}</p>}
       <p className="muted small">
-        Receptor plus its own crystal ligand. The queried molecule is not docked
-        here: docking runs offline and takes tens of seconds per molecule.
+        {prediction
+          ? "Archived offline prediction for this exact molecule and target. The receptor is experimental."
+          : "Receptor plus its own experimental crystal ligand. This reference is separate from candidate predictions."}
       </p>
     </>
   );
+}
+
+
+function readStructure(response: Response): Promise<string> {
+  if (!response.ok) throw new Error(`Could not load structure (${response.status}).`);
+  return response.text();
 }
