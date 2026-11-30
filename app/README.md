@@ -9,8 +9,8 @@ Given a list of SMILES strings and a target protein, it returns for every
 molecule:
 
 - a predicted binding affinity against the chosen protein (KIBA score),
-- twelve Tox21 endpoint probabilities, isotonic-calibrated when the raw Tox21
-  labels are available locally,
+- twelve Tox21 endpoint probabilities, calibrated using the shipped validation-fold
+  isotonic curves,
 - the nearest-neighbour Tanimoto similarity to the training set, and a verdict
   on whether the prediction should be trusted at all,
 - RDKit descriptors, which are computed rather than predicted and are marked as
@@ -61,12 +61,13 @@ npm run dev                            # http://localhost:5173
 | Protein embeddings for 229 targets | yes — `models/protein_embeddings.npz` |
 | Applicability-domain reference | yes — `models/applicability_reference.npz` |
 | 3D co-crystal structures | yes — `receptors/` |
-| Isotonic calibration of toxicity scores | **no** — needs the raw Tox21 table |
+| Isotonic calibration of toxicity scores | yes — `models/toxicity_calibration.json` |
 
-Without the raw Tox21 table the API reports uncalibrated scores and says so in
-`GET /api/models` and in the interface's status bar, rather than presenting raw
-scores as if they were calibrated probabilities. Run
-`python src/00_fetch_data.py` to download the data and enable calibration.
+The portable calibration curves were fitted on the scaffold seed-0 validation
+fold and are bound to the shipped toxicity model by SHA-256. The API exposes
+the calibration status through `GET /api/models`. If the artifact is absent, a
+local raw-data installation can fit curves as a fallback. Without either source
+the application labels toxicity scores as uncalibrated.
 
 ## Course demo
 

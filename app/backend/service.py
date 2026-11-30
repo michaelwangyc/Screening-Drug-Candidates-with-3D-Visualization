@@ -36,6 +36,7 @@ from tox21lib import applicability, model_io, paths, properties  # noqa: E402
 MODELS_DIR = ROOT / "models"
 REGISTRY_PATH = MODELS_DIR / "registry.json"
 REFERENCE_PATH = MODELS_DIR / "applicability_reference.npz"
+CALIBRATION_PATH = MODELS_DIR / "toxicity_calibration.json"
 
 
 class ServiceError(RuntimeError):
@@ -59,6 +60,42 @@ class Bundle:
 
 
 _BUNDLE: Bundle | None = None
+
+
+@dataclass(frozen=True)
+class CalibrationCurve:
+    x: np.ndarray
+    y: np.ndarray
+
+    def predict(self, scores: list[float]) -> np.ndarray:
+        return np.interp(scores, self.x, self.y)
+
+
+def _load_calibrators(endpoints: list[str], model_sha256: str) -> dict[str, CalibrationCurve]:
+    """Load validation-fold isotonic curves for the exact deployed model."""
+    try:
+        data = json.loads(CALIBRATION_PATH.read_text(encoding="utf-8"))
+        if data["schema_version"] != 1 or data["out_of_bounds"] != "clip":
+            raise ValueError("unsupported calibration format")
+        if data["source_sha256"]["models/toxicity_gin.pt"] != model_sha256:
+            raise ValueError("calibration does not match the toxicity model")
+        if set(data["endpoints"]) != set(endpoints):
+            raise ValueError("calibration endpoints do not match the toxicity model")
+
+        curves = {}
+        for endpoint in endpoints:
+            curve = data["endpoints"][endpoint]
+            x = np.asarray(curve["X_thresholds_"], dtype=float)
+            y = np.asarray(curve["y_thresholds_"], dtype=float)
+            if (x.ndim != 1 or x.size == 0 or x.shape != y.shape
+                    or not np.isfinite(x).all() or not np.isfinite(y).all()
+                    or np.any(np.diff(x) <= 0) or np.any(np.diff(y) < 0)
+                    or np.any((y < 0) | (y > 1))):
+                raise ValueError(f"invalid isotonic curve for {endpoint}")
+            curves[endpoint] = CalibrationCurve(x=x, y=y)
+        return curves
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        raise ServiceError(f"Cannot load {CALIBRATION_PATH.name}: {exc}") from exc
 
 
 def _fit_calibrators(endpoints: list[str]) -> dict[str, Any]:
@@ -136,14 +173,18 @@ def get_bundle() -> Bundle:
     targets = [{"target_id": accession, "dim": int(vec.shape[0])}
                for accession, vec in sorted(embeddings.items())]
 
+    endpoints = list(toxicity.endpoints)
+    shipped_calibration = CALIBRATION_PATH.exists()
+    calibrators = (_load_calibrators(endpoints, registry["models"]["toxicity_gin"]["sha256"])
+                   if shipped_calibration else {})
     _BUNDLE = Bundle(
         registry=registry, references=references, toxicity=toxicity,
         affinity=affinity, multitask=multitask,
-        endpoints=list(toxicity.endpoints), targets=targets,
+        endpoints=endpoints, targets=targets, calibrators=calibrators,
     )
-    # Calibration needs the loaded toxicity model, so it is fitted after the
-    # bundle exists rather than inside the constructor.
-    _BUNDLE.calibrators = _fit_calibrators(_BUNDLE.endpoints)
+    if not shipped_calibration:
+        # The optional local refit uses the loaded toxicity model.
+        _BUNDLE.calibrators = _fit_calibrators(endpoints)
     return _BUNDLE
 
 
@@ -174,7 +215,7 @@ def list_models() -> dict:
             "available": bool(bundle.calibrators),
             "method": "isotonic regression on the scaffold validation fold",
             "n_endpoints_calibrated": len(bundle.calibrators),
-            "note": ("raw Tox21 labels absent, so scores are uncalibrated"
+            "note": ("no calibration is available, so toxicity scores are uncalibrated"
                      if not bundle.calibrators else
                      "expected calibration error falls 0.0653 -> 0.0252 "
                      "(results/tox_calibration.csv)"),
