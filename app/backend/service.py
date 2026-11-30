@@ -236,21 +236,29 @@ def screen(smiles: list[str], target_id: str | None,
             f"{len(known)} proteins; a target outside that set cannot be scored "
             "and is not approximated by a similar one.")
 
-    with bundle._lock:
-        tox_frame = bundle.toxicity.predict_frame(smiles)
-        affinity = (bundle.affinity.predict(smiles, [target_id] * len(smiles))
-                    if target_id else None)
-
     tox_domain = applicability.assess(smiles, bundle.references["toxicity"],
                                       threshold=threshold)
-    aff_domain = applicability.assess(smiles, bundle.references["affinity"],
-                                      threshold=threshold)
+    aff_domain = (applicability.assess(smiles, bundle.references["affinity"],
+                                       threshold=threshold) if target_id else None)
+    tox_indices = [i for i, verdict in enumerate(tox_domain) if verdict["in_domain"]]
+    aff_indices = [i for i, verdict in enumerate(aff_domain or []) if verdict["in_domain"]]
+    tox_scores = {}
+    aff_scores = {}
+    with bundle._lock:
+        if tox_indices:
+            frame = bundle.toxicity.predict_frame([smiles[i] for i in tox_indices])
+            tox_scores = dict(zip(tox_indices, frame.to_dict(orient="records"), strict=True))
+        if aff_indices:
+            scores = bundle.affinity.predict([smiles[i] for i in aff_indices],
+                                             [target_id] * len(aff_indices))
+            aff_scores = dict(zip(aff_indices, scores, strict=True))
+
     descriptors = _descriptors(smiles)
 
     rows = []
     for i, smi in enumerate(smiles):
-        raw = {ep: _finite(tox_frame.iloc[i][ep]) for ep in bundle.endpoints}
-        parsed = any(v is not None for v in raw.values())
+        raw = {ep: _finite(tox_scores.get(i, {}).get(ep)) for ep in bundle.endpoints}
+        parsed = tox_domain[i]["nn_tanimoto"] is not None
         calibrated = {
             ep: (round(float(bundle.calibrators[ep].predict([raw[ep]])[0]), 4)
                  if ep in bundle.calibrators and raw[ep] is not None else None)
@@ -265,17 +273,17 @@ def screen(smiles: list[str], target_id: str | None,
             "toxicity_raw": raw,
             "toxicity_calibrated": calibrated,
             "toxicity_risk_max": round(max(risk), 4) if risk else None,
-            "affinity_kiba_score": (_finite(affinity[i]) if affinity is not None
-                                    else None),
+            "affinity_kiba_score": _finite(aff_scores.get(i)),
             "applicability_toxicity": tox_domain[i],
-            "applicability_affinity": aff_domain[i] if target_id else None,
+            "applicability_affinity": aff_domain[i] if aff_domain is not None else None,
             "descriptors": descriptors[i],
         })
 
     in_domain = sum(1 for r in rows if r["applicability_toxicity"]["in_domain"])
     return {
         "n_input": len(smiles),
-        "n_scored": sum(1 for r in rows if r["error"] is None),
+        "n_scored": sum(r["toxicity_risk_max"] is not None or r["affinity_kiba_score"] is not None
+                        for r in rows),
         "n_in_domain": in_domain,
         "target_id": target_id,
         "domain_threshold": threshold,
@@ -339,7 +347,8 @@ def _descriptors(smiles: list[str]) -> list[dict]:
     return out
 
 
-def molecule_detail(smiles: str) -> dict:
+def molecule_detail(smiles: str,
+                    threshold: float = applicability.DEFAULT_DOMAIN_THRESHOLD) -> dict:
     """2D depiction, per-atom attribution and the nearest training molecules."""
     from rdkit import Chem
 
@@ -354,6 +363,18 @@ def molecule_detail(smiles: str) -> dict:
         "svg": _svg(mol),
         "structural_alerts": _alerts(smiles),
     }
+
+    reference = bundle.references["toxicity"]
+    verdict = applicability.assess([smiles], reference, threshold=threshold)[0]
+    detail["nearest_training_neighbour"] = {
+        "tanimoto": verdict["nn_tanimoto"],
+        "reference_index": verdict["nn_index"],
+        "reference_split": reference.split,
+        "reference_size": len(reference),
+    }
+    if not verdict["in_domain"]:
+        detail["attribution"] = {"error": "Toxicity prediction withheld outside applicability domain."}
+        return detail
 
     with bundle._lock:
         try:
@@ -377,15 +398,6 @@ def molecule_detail(smiles: str) -> dict:
         except Exception as exc:
             detail["attribution"] = {"error": f"{type(exc).__name__}: {exc}"}
 
-    nn = applicability.nearest_tanimoto([smiles], bundle.references["toxicity"])
-    detail["nearest_training_neighbour"] = {
-        "tanimoto": _finite(nn["nn_tanimoto"][0]),
-        "reference_index": int(nn["nn_index"][0]),
-        "reference_split": bundle.references["toxicity"].split,
-        "reference_size": len(bundle.references["toxicity"]),
-        "note": "the reference ships as packed fingerprints, so the neighbour's "
-                "structure is not recoverable from it",
-    }
     return detail
 
 

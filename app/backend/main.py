@@ -22,7 +22,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
@@ -143,9 +143,9 @@ def screen_status(job_id: str) -> dict:
 
 
 @app.get("/api/molecule")
-def molecule(smiles: str) -> dict:
+def molecule(smiles: str, domain_threshold: float = Query(0.4, ge=0.0, le=1.0)) -> dict:
     try:
-        return service.molecule_detail(smiles)
+        return service.molecule_detail(smiles, threshold=domain_threshold)
     except service.ServiceError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 

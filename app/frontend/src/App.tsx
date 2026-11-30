@@ -203,8 +203,8 @@ export default function App() {
             <Stat label="scored" value={result.n_scored} />
             <Stat
               label="in domain"
-              value={`${result.n_in_domain} / ${result.n_scored}`}
-              warn={result.n_in_domain < result.n_scored}
+              value={`${result.n_in_domain} / ${result.n_input}`}
+              warn={result.n_in_domain < result.n_input}
             />
             <Stat
               label="toxicity scores"
@@ -223,7 +223,7 @@ export default function App() {
               onSelect={setSelected}
               onHover={(r) => r && setFocus(r)}
             />
-            <MoleculeDetail row={focus} endpoints={result.endpoints} />
+            <MoleculeDetail row={focus} endpoints={result.endpoints} threshold={result.domain_threshold} />
           </section>
 
           <section className="table-wrap">
@@ -352,13 +352,17 @@ function ResultTable({
               </td>
               {hasAffinity && (
                 <td className="num">
-                  {row.affinity_kiba_score?.toFixed(2) ?? "—"}
+                  {row.affinity_kiba_score?.toFixed(2) ??
+                    (row.error || row.applicability_affinity?.in_domain ? "—" : "withheld")}
                 </td>
               )}
-              <td className="num">{row.toxicity_risk_max?.toFixed(3) ?? "—"}</td>
+              <td className="num">{row.toxicity_risk_max?.toFixed(3) ??
+                (row.error || ad.in_domain ? "—" : "withheld")}</td>
               <td className="num">{ad.nn_tanimoto?.toFixed(3) ?? "—"}</td>
-              <td className={ad.in_domain ? "ok small" : "warn small"}>
-                {ad.in_domain ? "in domain" : "do not trust"}
+              <td className={ad.in_domain ? "ok small" : "warn small"} title={ad.advice}>
+                {row.error ? "invalid input" : ad.in_domain ? "in domain" : "toxicity withheld"}
+                {!row.error && row.applicability_affinity?.in_domain === false &&
+                  <div title={row.applicability_affinity.advice}>affinity withheld</div>}
               </td>
               <td className="num">{row.descriptors.qed?.toFixed(2) ?? "—"}</td>
               <td className="num">{row.descriptors.mol_weight?.toFixed(0) ?? "—"}</td>

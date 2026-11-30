@@ -28,10 +28,10 @@ probability is closest to 0.5 scored PR-AUC 0.2079, which is *worse* than
 abstaining at random (0.3983). Abstaining on the molecules furthest from the
 training set scored 0.4904, the best of the four signals tested.
 
-So the interface sorts out-of-domain rows to the bottom under every sort order,
-strikes their SMILES through, and draws them as hollow rings in the scatter
-plot. An interface that put this in a tooltip would eventually present a
-confidently wrong answer as an ordinary one.
+The service checks applicability separately for toxicity and affinity before
+running either model. It returns null scores for withheld tasks and preserves
+the original input rows. The table identifies which tasks were withheld.
+Molecule details withhold toxicity attribution at the same request threshold.
 
 ## Setup
 
@@ -74,7 +74,8 @@ the application labels toxicity scores as uncalibrated.
 1. Start both processes above and select UniProt target `P00533` (human EGFR).
 2. Run the prefilled examples. The result table contains binding scores in KIBA
    units, toxicity scores and applicability flags. Ethanol demonstrates an
-   out-of-domain result and the final invalid input retains its row with an error.
+   out-of-domain result with withheld scores. The final invalid input retains its
+   row with a parse error.
 3. Open the aspirin row to show the twelve endpoint scores and the EGFR reference
    co-crystal (1M17 or 4HJO). The structure is the experimental receptor and
    its native ligand. Predictions for the input molecule are provided by

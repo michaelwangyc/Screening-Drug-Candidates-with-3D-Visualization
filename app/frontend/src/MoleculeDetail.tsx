@@ -19,9 +19,10 @@ import {
 interface Props {
   row: ScreenRow | null;
   endpoints: string[];
+  threshold: number;
 }
 
-export function MoleculeDetail({ row, endpoints }: Props) {
+export function MoleculeDetail({ row, endpoints, threshold }: Props) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -32,9 +33,10 @@ export function MoleculeDetail({ row, endpoints }: Props) {
       return;
     }
     let cancelled = false;
+    setDetail(null);
     setBusy(true);
     setError(null);
-    getMolecule(row.smiles)
+    getMolecule(row.smiles, threshold)
       .then((d) => {
         if (!cancelled) setDetail(d);
       })
@@ -47,7 +49,7 @@ export function MoleculeDetail({ row, endpoints }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [row]);
+  }, [row, threshold]);
 
   if (!row) {
     return (

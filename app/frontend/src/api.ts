@@ -131,8 +131,8 @@ export const getTargets = () =>
     "/api/targets",
   );
 export const getModels = () => get<ModelsResponse>("/api/models");
-export const getMolecule = (smiles: string) =>
-  get<MoleculeDetail>(`/api/molecule?smiles=${encodeURIComponent(smiles)}`);
+export const getMolecule = (smiles: string, threshold: number) =>
+  get<MoleculeDetail>(`/api/molecule?smiles=${encodeURIComponent(smiles)}&domain_threshold=${threshold}`);
 export const getStructures = () =>
   get<{ n_structures: number; structures: { pdb_id: string; receptor: string; ligand: string }[] }>(
     "/api/structures",
