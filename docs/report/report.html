@@ -92,11 +92,12 @@ abstaining on the half of molecules the classifier is least certain about scores
 PR-AUC 0.2079, <i>worse</i> than abstaining at random (0.3983), while abstaining
 on the half furthest from the training set scores 0.4904. The application is
 built around that finding — distance to the training set is a first-class column,
-not a tooltip. Two further results came from auditing our own earlier work: the
-apparent cost of multi-task sharing (0.0869 macro ROC-AUC) was an artefact of
-update ordering in the training loop rather than task interference, and our
-20-structure docking benchmark was replaced by 513 cross-target complexes with
-physical-validity checking.
+not a tooltip. A formal six-group, five-seed comparison (30 test runs) revisits
+the shared-GIN concern: PCGrad did not improve the mean over simultaneous joint
+training on either primary task metric. The earlier seven-arm, three-seed study
+is retained below as a historical training-order diagnostic. Our 20-structure
+docking benchmark was replaced by 513 cross-target complexes with
+physical-validity checking; the separate DiffDock comparison was not run.
 </div>
 
 <h2>1. Introduction</h2>
@@ -273,14 +274,61 @@ wrong exactly where it matters.</p>
 
 <h3>4.4 A measured effect that belonged to the training code</h3>
 
-<p>Sharing one encoder between both tasks cost toxicity 0.0869 macro ROC-AUC
-against the single-task control, which we and a reviewer both read as task
-interference. Reading the training loop showed the two task losses were never
-summed: it ran the toxicity loader, then the affinity loader, taking one
-optimiser step per batch, with affinity last and ~18× more batches per epoch. The
-shared encoder therefore ended every epoch updated almost entirely by affinity
-and was then validated on toxicity. Gradient projection, the first repair
-suggested to us, was not applicable — the two gradients never coexisted.</p>
+<p><b>Response to the instructor's shared-GIN concern.</b> The initial 0.0869
+macro ROC-AUC gap came from sequential training with affinity updated last and
+many more affinity batches; it could not identify gradient interference. The
+formal comparison below pairs five seeds across six groups (30 test runs),
+including simultaneous joint training and PCGrad on the same task batches. Its
+PCGrad-minus-joint paired means are −0.0069 Tox21 macro ROC-AUC and −0.0045 KIBA
+Pearson <i>r</i>. These results do not show a PCGrad benefit in this setup; five
+seeds do not establish equivalence or rule out negative transfer in other
+settings. The earlier seven-arm study below is retained as a historical
+three-seed diagnostic of training order and alternative repairs.</p>
+
+<p>In the formal runs, every group used batch size 256, at most 60 epochs and
+patience 10. Tox21 uses the scaffold split and KIBA the random split. The single-
+task toxicity model stops on validation macro ROC-AUC, the single-task affinity
+model on validation Pearson <i>r</i>, and two-task models on the unweighted sum
+of the two validation objectives. The best validation checkpoint is restored
+before test evaluation.</p>
+
+<table class="keep">
+<tr><th>Formal group (5 seeds each)</th><th class="n">Tox21 macro ROC-AUC</th>
+<th class="n">KIBA Pearson <i>r</i></th></tr>
+<tr><td>A — single-task toxicity</td><td class="n">0.7666 ± 0.0214</td><td class="n">—</td></tr>
+<tr><td>B — single-task affinity</td><td class="n">—</td><td class="n">0.6972 ± 0.0333</td></tr>
+<tr><td>C — sequential, default weight 1.0</td><td class="n">0.6622 ± 0.0222</td><td class="n">0.6985 ± 0.0597</td></tr>
+<tr><td>C — sequential, adjusted weight 0.5</td><td class="n">0.6923 ± 0.0209</td><td class="n">0.7198 ± 0.0529</td></tr>
+<tr><td>Joint — simultaneous batches</td><td class="n">0.7441 ± 0.0216</td><td class="n">0.6724 ± 0.0131</td></tr>
+<tr><td>PCGrad — simultaneous batches</td><td class="n">0.7373 ± 0.0355</td><td class="n">0.6678 ± 0.0166</td></tr>
+<caption>Table 5. Mean ± sample SD across five seeds in each of six formal groups.
+The two single-task controls do not produce the other task's metric. Test scores
+were not used for stopping or model selection.</caption>
+</table>
+
+<table class="keep">
+<tr><th>Paired difference (same seed)</th><th class="n">Tox21 macro ROC-AUC</th>
+<th class="n">KIBA Pearson <i>r</i></th></tr>
+<tr><td>Adjusted C − default C</td><td class="n">+0.0301 ± 0.0219</td><td class="n">+0.0212 ± 0.0796</td></tr>
+<tr><td>PCGrad − Joint</td><td class="n">−0.0069 ± 0.0190</td><td class="n">−0.0045 ± 0.0231</td></tr>
+<caption>Table 6. Mean ± sample SD of the five per-seed paired differences.
+These descriptive summaries are not significance tests.</caption>
+</table>
+
+<p>The sequential soft-sharing loss weight was selected only on validation data.
+Across five seeds, mean best validation objective was 1.3983, 1.4096, 1.3225 and
+1.2568 for weights 0.1, 0.5, 2 and 5; the weight multiplies affinity loss and
+0.5 was locked before the formal test runs.
+The selection table contains no test metrics. C uses sequential task-specific
+optimizer steps from the ablation script, while Joint and PCGrad use simultaneous
+paired-task steps, so C is not an alias for Joint.</p>
+
+<p><b>Reproducibility limit.</b> Re-training the selected validation candidates
+at the locked weight followed different early-stopping trajectories: epoch counts
+were 60→34, 53→60, 40→60, 55→40 and 47→28. The cause was not established. We
+report the five formal runs as observed and do not claim exact trajectory or
+bitwise reproducibility. The source sets RNG seeds and cuDNN deterministic flags
+but does not enable global deterministic algorithms.</p>
 
 <table class="keep">
 <tr><th>Arm</th><th class="n">Toxicity ROC-AUC</th><th class="n">Affinity <i>r</i></th>
@@ -372,7 +420,7 @@ time). Seventy automated integrity checks over the committed artefacts pass.</p>
 <tr><td>DeepDTA, CNN + CNN [11]</td><td class="n">0.863</td><td class="n">0.194</td></tr>
 <tr><td>GraphDTA, GIN [12]</td><td class="n">0.891</td><td class="n">0.139</td></tr>
 <tr><td><b>Ours, tuned random forest</b></td><td class="n"><b>0.8420</b></td><td class="n"><b>0.2297</b></td></tr>
-<caption>Table 5. Both metrics are given deliberately: we pass SimBoost on
+<caption>Table 7. Both metrics are given deliberately: we pass SimBoost on
 the concordance index and trail it on mean squared error. Quoting only the first
 would be cherry-picking. Published figures use the authors' own splits and
 preprocessing, so this is not like-for-like.</caption>
@@ -413,7 +461,7 @@ existing poses with a settings stamp.</p>
 <h3>5.3 Limitations</h3>
 
 <ul>
-<li><b>Not state of the art.</b> We trail the neural baselines in Table 5.</li>
+<li><b>Not state of the art.</b> We trail the neural baselines in Table 7.</li>
 <li><b>Our encoders are not strong encoders.</b> An off-the-shelf frozen embedding
 beats everything we trained, so nothing here generalises to neural methods as a
 class.</li>
@@ -426,8 +474,9 @@ three-atom epoxide leaves a near-identical environment.</li>
 KIBA or DAVIS; PDBbind is mirrored but not yet used for evaluation.</li>
 <li><b>No prospective validation.</b> Nothing was tested on a molecule whose label
 was unknown at prediction time.</li>
-<li><b>Three seeds per multi-task arm</b> resolves the ordering effect only; the
-three repairs are bounded as “no measurable gain”, not shown equivalent.</li>
+<li><b>Five seeds per formal arm</b> provide paired descriptive comparisons, not
+an equivalence test. The preserved seven-arm training-order diagnostic used
+three seeds and should be read as historical evidence.</li>
 </ul>
 
 <h3>5.4 Promised and not delivered</h3>
@@ -551,6 +600,7 @@ that keeps the authoritative name.</p>
 <code>ML_REPORT.md</code> (the modelling story with every ablation table),
 <code>FINAL_REPORT.md</code> (generated; every number traced to an artefact),
 <code>DISCUSSION.md</code>, <code>VERIFICATION.md</code> (reproduction evidence
-and what it does not cover), and <code>results/DATA_AUDIT.md</code> (all 70
-integrity checks, one row each).</p>
+and what it does not cover), <code>results/ml_3080_five_seed/</code> (formal
+six-group metrics, paired differences, and validation-only weight selection),
+and <code>results/DATA_AUDIT.md</code> (all 70 integrity checks, one row each).</p>
 </html>

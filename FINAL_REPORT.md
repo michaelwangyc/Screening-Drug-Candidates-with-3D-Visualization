@@ -2,11 +2,11 @@
 
 *A machine-learning study. The data is chemical; the questions are not.*
 
-70/70 integrity checks pass · 57/57 artefacts reproduce byte-identically · 76 neural training runs (8.7 GPU-hours) plus 60 learning-curve fits and 100 docking runs
+70/70 integrity checks pass · 57/57 legacy artefacts reproduce byte-identically · 76 neural training runs (8.7 GPU-hours) plus 60 learning-curve fits and 100 docking runs
 
 ## Abstract
 
-We train and evaluate molecular property models on two tasks - 12-label toxicity classification (6143 molecules) and drug-target affinity regression (117193 measured pairs) - and ask four machine-learning questions: does a learned representation beat a fixed one, does that answer depend on training-set size, what happens under distribution shift, and can the model say when not to trust it. The headline results are four negative or counter-intuitive findings, each with a control: a graph network ties a random forest at every training-set size tested; roughly half of a pretrained model's apparent advantage was an untuned baseline; a 650M-parameter protein language model behaves mostly as an identity lookup except under target shift, where removing it entirely *improves* accuracy; and the two textbook confidence signals for selective prediction are worse than random under class imbalance, while a distance-to-training-set signal works. All artefacts reproduce byte-identically and every reported number is checked against the artefact it derives from.
+We train and evaluate molecular property models on two tasks - 12-label toxicity classification (6143 molecules) and drug-target affinity regression (117193 measured pairs) - and ask four machine-learning questions: does a learned representation beat a fixed one, does that answer depend on training-set size, what happens under distribution shift, and can the model say when not to trust it. The headline results are four negative or counter-intuitive findings, each with a control: a graph network ties a random forest at every training-set size tested; roughly half of a pretrained model's apparent advantage was an untuned baseline; a 650M-parameter protein language model behaves mostly as an identity lookup except under target shift, where removing it entirely *improves* accuracy; and the two textbook confidence signals for selective prediction are worse than random under class imbalance, while a distance-to-training-set signal works. The legacy pipeline artefacts reproduce byte-identically; the formal five-seed retraining shows the run-to-run variation described below. Every reported number is checked against its source artefact.
 
 ## 1. Data and splits
 
@@ -132,6 +132,32 @@ Abstaining where the score is near 0.5, or where the forest's trees disagree, *r
 
 The four-way ablation plus pretrained single-task controls concluded **shared encoding does not help, and the chemical-space measurement explains why**: sharing from scratch costs -0.0869 toxicity and -0.0404 affinity against noise floors of 0.0310 / 0.0658; with the pretrained encoder it is +0.0016 / -0.0054. Two measurements bound the claim. The two input distributions are adjacent rather than overlapping (median cross-set nearest-neighbour Tanimoto 0.2597 against within-set 0.6000 and 0.7143); and the frozen MLP, with no learnable molecular encoder, beats every encoder we trained (0.8510 vs 0.6936). So this is a result about our encoders, not about multi-task learning.
 
+#### Formal GIN comparison: six groups, five matched seeds
+
+The formal comparison adds 30 test runs: single-task toxicity (A), single-task affinity (B), sequential shared encoder at default and adjusted weights (C), simultaneous joint training, and simultaneous PCGrad. Values are mean ± sample SD across seeds; single-task rows do not have a metric for the other task.
+
+| group | Tox21 macro ROC-AUC | KIBA Pearson r |
+| --- | ---: | ---: |
+| A — toxicity only | 0.7666 ± 0.0214 | — |
+| B — affinity only | — | 0.6972 ± 0.0333 |
+| C — sequential, weight 1.0 | 0.6622 ± 0.0222 | 0.6985 ± 0.0597 |
+| C — sequential, weight 0.5 | 0.6923 ± 0.0209 | 0.7198 ± 0.0529 |
+| Joint — simultaneous | 0.7441 ± 0.0216 | 0.6724 ± 0.0131 |
+| PCGrad — simultaneous | 0.7373 ± 0.0355 | 0.6678 ± 0.0166 |
+
+Paired, same-seed differences (mean ± sample SD of five differences):
+
+| comparison | Tox21 macro ROC-AUC | KIBA Pearson r |
+| --- | ---: | ---: |
+| Adjusted C − default C | +0.0301 ± 0.0219 | +0.0212 ± 0.0796 |
+| PCGrad − Joint | -0.0069 ± 0.0190 | -0.0045 ± 0.0231 |
+
+PCGrad's paired mean is slightly below joint training on both primary metrics in these five seeds; this is descriptive, not a significance test or proof of equivalence. The soft-sharing weight 0.5 was selected before formal testing using only the mean best validation objective across five seeds: 0.1 = 1.3983, 0.5 = 1.4096, 2 = 1.3225, 5 = 1.2568. The weight multiplies affinity loss; no test metric entered this choice.
+
+The DiffDock comparison harness was not run and contributes no results to this report.
+
+Reproducibility is limited: same-seed validation candidates and formal runs followed different early-stopping trajectories (candidate → formal epochs: 60→34, 53→60, 40→60, 55→40, 47→28). The cause was not established. The formal data use the recorded five runs as executed; they are not claimed to be bitwise or trajectory-reproducible.
+
 ## 5. Can the output be used?
 
 **Not as probabilities.** The forests over-predict by ~1.7x on the scaffold split (0.157 predicted against 0.093 observed, ECE 0.0645). This is `class_weight='balanced'` behaving as designed - re-weighting the minority class to help ranking at the cost of the score no longer estimating P(positive). Isotonic regression on the validation fold brings per-fit ECE to 0.0253.
@@ -169,8 +195,9 @@ Known bugs we found in our own work and fixed, listed because they are the part 
 | [`results/PHASE2_DECISIONS.md`](results/PHASE2_DECISIONS.md) | five data-foundation decisions |
 | [`results/PHASE3_DECISIONS.md`](results/PHASE3_DECISIONS.md) | six modelling decisions |
 | [`results/PHASE4_PROPOSAL.md`](results/PHASE4_PROPOSAL.md) | the external literature comparison |
+| [`results/ml_3080_five_seed/README.md`](results/ml_3080_five_seed/README.md) | formal six-group, five-seed metrics and validation-only selection |
 | [`results/DATA_AUDIT.md`](results/DATA_AUDIT.md) | all integrity checks, one row each |
 | [`PROMPTS.md`](PROMPTS.md) | every prompt used, with date and purpose |
 
-Reproduce from scratch: `pip install --no-deps -r requirements.txt`, then `src/01` through `src/37` in order - those produce every measurement quoted above. `src/38` exports the committed models and `src/39`-`src/42` are the phase-5 additions (multi-task repair arms, the cross-target docking benchmark, DiffDock), which add results rather than change these. `src/15_data_audit.py` checks the artefacts and `src/08_verify_repro.py --with-rf` checks that they rebuild byte-identically.
+Reproduce from scratch: `pip install --no-deps -r requirements.txt`, then `src/01` through `src/37` in order - those produce every legacy pipeline measurement quoted above. `src/38` exports the committed models; `src/39`-`src/41` add multi-task and cross-target docking results. The `src/42_diffdock_compare.py` harness was not run and contributes no results. `src/15_data_audit.py` checks the legacy artefacts and `src/08_verify_repro.py --with-rf` checks that they rebuild byte-identically.
 

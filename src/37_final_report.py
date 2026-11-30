@@ -9,15 +9,21 @@ baseline. Chemistry is the subject matter, not the contribution.
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# Report generation only needs repository paths; importing tox21lib here also
+# imported RDKit and other model dependencies, which are irrelevant to writing
+# this document and made it impossible to regenerate in a lightweight report
+# environment.
+class _ReportPaths:
+    ROOT = Path(__file__).resolve().parents[1]
+    RESULTS = ROOT / "results"
 
-from tox21lib import paths  # noqa: E402
+
+paths = _ReportPaths()
 
 def load(name: str) -> dict:
     path = paths.RESULTS / name
@@ -47,6 +53,15 @@ def main() -> int:
     external = load("external_comparison.json")
     followups = load("binding_followups.json")
 
+    # Reviewed five-seed multi-task delivery. Keep its formal held-out results
+    # separate from the historical three-seed repair diagnostics below.
+    ml5 = paths.RESULTS / "ml_3080_five_seed"
+    formal_summary = pd.read_csv(ml5 / "summary.csv")
+    paired_summary = pd.read_csv(ml5 / "paired_summary.csv")
+    validation_summary = pd.read_csv(ml5 / "validation_summary.csv")
+    formal_rows = formal_summary.set_index(["group", "metric"])
+    paired_rows = paired_summary.set_index(["comparison", "metric"])
+
     summary = pd.read_csv(paths.RESULTS / "baseline_summary.csv")
     overall = summary[summary["level"] == "overall"]
     tox = overall[overall["dataset"] == "Tox21"].set_index("split")
@@ -71,8 +86,8 @@ def main() -> int:
     add("*A machine-learning study. The data is chemical; the questions are not.*")
     add("")
     add(f"{audit['n_pass']}/{len(audit['checks'])} integrity "
-        f"checks pass · {repro['n_identical']}/{repro['n_artefacts']} artefacts "
-        f"reproduce byte-identically · {len(neural)} neural training runs "
+        f"checks pass · {repro['n_identical']}/{repro['n_artefacts']} legacy "
+        f"artefacts reproduce byte-identically · {len(neural)} neural training runs "
         f"({neural['train_seconds'].sum() / 3600:.1f} GPU-hours) plus {len(lc)} "
         f"learning-curve fits and {dock['n_runs']} docking runs")
     add("")
@@ -93,9 +108,10 @@ def main() -> int:
         f"behaves mostly as an identity lookup except under target shift, where "
         f"removing it entirely *improves* accuracy; and the two textbook confidence "
         f"signals for selective prediction are worse than random under class "
-        f"imbalance, while a distance-to-training-set signal works. All artefacts "
-        f"reproduce byte-identically and every reported number is checked against the "
-        f"artefact it derives from.")
+        f"imbalance, while a distance-to-training-set signal works. The legacy "
+        f"pipeline artefacts reproduce byte-identically; the formal five-seed "
+        f"retraining shows the run-to-run variation described below. Every reported "
+        f"number is checked against its source artefact.")
     add("")
 
     # ================= 1 data =================
@@ -376,6 +392,66 @@ def main() -> int:
         f"{frozen['comparison']['random']['best_trained_encoder']:.4f}). So this is a "
         f"result about our encoders, not about multi-task learning.")
     add("")
+    add("#### Formal GIN comparison: six groups, five matched seeds")
+    add("")
+    add("The formal comparison adds 30 test runs: single-task toxicity (A), "
+        "single-task affinity (B), sequential shared encoder at default and "
+        "adjusted weights (C), simultaneous joint training, and simultaneous "
+        "PCGrad. Values are mean ± sample SD across seeds; single-task rows do "
+        "not have a metric for the other task.")
+    add("")
+    add("| group | Tox21 macro ROC-AUC | KIBA Pearson r |")
+    add("| --- | ---: | ---: |")
+    formal_labels = [
+        ("A", "A — toxicity only"), ("B", "B — affinity only"),
+        ("C_default", "C — sequential, weight 1.0"),
+        ("C_tuned", "C — sequential, weight 0.5"),
+        ("joint", "Joint — simultaneous"), ("pcgrad", "PCGrad — simultaneous"),
+    ]
+    for key, label in formal_labels:
+        t = formal_rows.loc[(key, "tox_macro_roc_auc")]
+        a = formal_rows.loc[(key, "affinity_pearson_r")]
+        def ms(row):
+            return "—" if row["status"] != "measured" else (
+                f"{row['mean']:.4f} ± {row['sample_sd']:.4f}")
+        add(f"| {label} | {ms(t)} | {ms(a)} |")
+    add("")
+    add("Paired, same-seed differences (mean ± sample SD of five differences):")
+    add("")
+    add("| comparison | Tox21 macro ROC-AUC | KIBA Pearson r |")
+    add("| --- | ---: | ---: |")
+    for cmp_name, label in [
+        ("C_tuned_minus_C_default", "Adjusted C − default C"),
+        ("pcgrad_minus_joint", "PCGrad − Joint"),
+    ]:
+        tox_diff = paired_rows.loc[(cmp_name, "tox_macro_roc_auc")]
+        aff_diff = paired_rows.loc[(cmp_name, "affinity_pearson_r")]
+        add(f"| {label} | {tox_diff['mean']:+.4f} ± {tox_diff['sample_sd']:.4f} "
+            f"| {aff_diff['mean']:+.4f} ± {aff_diff['sample_sd']:.4f} |")
+    add("")
+    add("PCGrad's paired mean is slightly below joint training on both primary "
+        "metrics in these five seeds; this is descriptive, not a significance "
+        "test or proof of equivalence. The soft-sharing weight 0.5 was selected "
+        "before formal testing using only the mean best validation objective "
+        "across five seeds: 0.1 = "
+        f"{validation_summary.loc[validation_summary['loss_weight'] == 0.1, 'mean'].iloc[0]:.4f}, "
+        "0.5 = "
+        f"{validation_summary.loc[validation_summary['loss_weight'] == 0.5, 'mean'].iloc[0]:.4f}, "
+        "2 = "
+        f"{validation_summary.loc[validation_summary['loss_weight'] == 2.0, 'mean'].iloc[0]:.4f}, "
+        "5 = "
+        f"{validation_summary.loc[validation_summary['loss_weight'] == 5.0, 'mean'].iloc[0]:.4f}. "
+        "The weight multiplies affinity loss; no test metric entered this choice.")
+    add("")
+    add("The DiffDock comparison harness was not run and contributes no results "
+        "to this report.")
+    add("")
+    add("Reproducibility is limited: same-seed validation candidates and formal "
+        "runs followed different early-stopping trajectories (candidate → formal "
+        "epochs: 60→34, 53→60, 40→60, 55→40, 47→28). The cause was not "
+        "established. The formal data use the recorded five runs as executed; "
+        "they are not claimed to be bitwise or trajectory-reproducible.")
+    add("")
 
     # ================= 5 calibration + docking =================
     add("## 5. Can the output be used?")
@@ -478,6 +554,7 @@ def main() -> int:
         ("results/PHASE2_DECISIONS.md", "five data-foundation decisions"),
         ("results/PHASE3_DECISIONS.md", "six modelling decisions"),
         ("results/PHASE4_PROPOSAL.md", "the external literature comparison"),
+        ("results/ml_3080_five_seed/README.md", "formal six-group, five-seed metrics and validation-only selection"),
         ("results/DATA_AUDIT.md", "all integrity checks, one row each"),
         ("PROMPTS.md", "every prompt used, with date and purpose"),
     ]:
@@ -489,11 +566,11 @@ def main() -> int:
     numbered = sorted(p.name for p in (paths.ROOT / "src").glob("[0-9][0-9]_*.py"))
     last = numbered[-1].split("_")[0] if numbered else "37"
     add("Reproduce from scratch: `pip install --no-deps -r requirements.txt`, then "
-        "`src/01` through `src/37` in order - those produce every measurement "
-        f"quoted above. `src/38` exports the committed models and `src/39`-`src/{last}` "
-        "are the phase-5 additions (multi-task repair arms, the cross-target "
-        "docking benchmark, DiffDock), which add results rather than change "
-        "these. `src/15_data_audit.py` checks the artefacts and "
+        "`src/01` through `src/37` in order - those produce every legacy pipeline "
+        f"measurement quoted above. `src/38` exports the committed models; "
+        "`src/39`-`src/41` add multi-task and cross-target docking results. "
+        "The `src/42_diffdock_compare.py` harness was not run and contributes no "
+        "results. `src/15_data_audit.py` checks the legacy artefacts and "
         "`src/08_verify_repro.py --with-rf` checks that they rebuild "
         "byte-identically.")
     add("")
