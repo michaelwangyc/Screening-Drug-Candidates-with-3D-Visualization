@@ -1,0 +1,723 @@
+{
+  "denominator_new": 17,
+  "denominator_with_prior": 20,
+  "git_source": "679229c0",
+  "records": [
+    {
+      "pdb_id": "4I22",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/4I22.json": {
+          "raw": "f72667585f157a46aadae626f23dc4d85c2c300243df9c3d4f8e138b61a02abb",
+          "lf": "d6620f5b39f415033806f6af0a06dd46dfaa13d3725254db927cfbb852a8189b",
+          "git_blob_sha256": "d6620f5b39f415033806f6af0a06dd46dfaa13d3725254db927cfbb852a8189b"
+        },
+        "receptors/benchmark_v2/4I22_receptor.pdb": {
+          "raw": "d99a70e031c973d4f627f9d3e64e20ea74aa21677f6626222a6528f52e5a28c4",
+          "lf": "e4abd351a503bcbeb3bce7fb8e7f0e4fa7610b8d902d25d8c2c5777826aaf51a",
+          "git_blob_sha256": "e4abd351a503bcbeb3bce7fb8e7f0e4fa7610b8d902d25d8c2c5777826aaf51a"
+        },
+        "receptors/benchmark_v2/4I22_ligand.sdf": {
+          "raw": "c3c3a3b01728226d565f55ed77175a0011ebbf662f4bccefac5a6b46c4a7f18f",
+          "lf": "461aa085a4136647335ae44ff72416783126b00daed5792e80b21870a8298036",
+          "git_blob_sha256": "461aa085a4136647335ae44ff72416783126b00daed5792e80b21870a8298036"
+        }
+      },
+      "ligand_instance": "IRE/A9001",
+      "inchikey": "XGALLCVXEZPNRQ-UHFFFAOYSA-N",
+      "smiles": "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1",
+      "heavy_atoms": 31,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "4I22",
+        "state": "inactive",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "1.71",
+        "mean_pocket_b_factor": "25.0",
+        "ligand_code": "IRE",
+        "ligand_heavy_atoms": "31",
+        "n_poses": "9",
+        "top_vina_score": "-8.929",
+        "top_rmsd": "3.413",
+        "best_of_poses_rmsd": "3.413",
+        "best_pose_rank": "1",
+        "top_success": "False"
+      }
+    },
+    {
+      "pdb_id": "5CAS",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/5CAS.json": {
+          "raw": "2e158332c2686a86c74bf786cfd13c81c6fec89799dcd2d9605bb9d178a5f8fb",
+          "lf": "b26b9dbdf53706b9535878660499341502a70558650eac93ac880b8c122a7d89",
+          "git_blob_sha256": "b26b9dbdf53706b9535878660499341502a70558650eac93ac880b8c122a7d89"
+        },
+        "receptors/benchmark_v2/5CAS_receptor.pdb": {
+          "raw": "416493aca95935098b0b649fa440036536f97cc9e415d45e14babd8164a78677",
+          "lf": "7879c8bac61bb02cb9e2f85f99c9bd0e724f88ec2099ebc0a9081b190cb6bfb7",
+          "git_blob_sha256": "7879c8bac61bb02cb9e2f85f99c9bd0e724f88ec2099ebc0a9081b190cb6bfb7"
+        },
+        "receptors/benchmark_v2/5CAS_ligand.sdf": {
+          "raw": "3a10003cc24d0bc96fb9fdfa2172ab709f6d42a7e4a5b7f41e9122bd0fa57f8d",
+          "lf": "1e4f4a21bf4e503008a7e3be3c2fcd63389abdc92a327d8d357e95d1762fd18e",
+          "git_blob_sha256": "1e4f4a21bf4e503008a7e3be3c2fcd63389abdc92a327d8d357e95d1762fd18e"
+        }
+      },
+      "ligand_instance": "4ZQ/A1102",
+      "inchikey": "BOPSHQJEVUOWPS-IATRGZMQSA-N",
+      "smiles": "CO[C@H]1CCN(c2nccc(Nc3cc4c(cn3)nc([C@@H](C)O)n4[C@@H](C)C(F)(F)F)n2)C[C@H]1F",
+      "heavy_atoms": 34,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "5CAS",
+        "state": "active",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "2.1",
+        "mean_pocket_b_factor": "51.2",
+        "ligand_code": "4ZQ",
+        "ligand_heavy_atoms": "34",
+        "n_poses": "9",
+        "top_vina_score": "-8.216",
+        "top_rmsd": "2.079",
+        "best_of_poses_rmsd": "1.8",
+        "best_pose_rank": "2",
+        "top_success": "False"
+      }
+    },
+    {
+      "pdb_id": "5CAU",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/5CAU.json": {
+          "raw": "315cffd5a111c442670d070fcce8ee54c7bca9df6b078f0f2a114f3f3682e17b",
+          "lf": "0822b6f1a3f5f9e5067ed11f2a302b9b55a19f8842d58ed45592016a9310f870",
+          "git_blob_sha256": "0822b6f1a3f5f9e5067ed11f2a302b9b55a19f8842d58ed45592016a9310f870"
+        },
+        "receptors/benchmark_v2/5CAU_receptor.pdb": {
+          "raw": "c3f828e86680dd500579b5a86faae0e35d45a5afcb3ffdeb6ee7a30fbfe91d93",
+          "lf": "f74c9d12c45da15746176bf321a893bc51fee0532b9700b7dfd91611e5af7e0a",
+          "git_blob_sha256": "f74c9d12c45da15746176bf321a893bc51fee0532b9700b7dfd91611e5af7e0a"
+        },
+        "receptors/benchmark_v2/5CAU_ligand.sdf": {
+          "raw": "9da5d51165d59d8ab8968d30b4b2725d68aaed3511a4743dab561a11d80b9252",
+          "lf": "672c48450e7fcd6cb6cea36d1c09ab820dd3bf40ab7823bdcd554956967eb89e",
+          "git_blob_sha256": "672c48450e7fcd6cb6cea36d1c09ab820dd3bf40ab7823bdcd554956967eb89e"
+        }
+      },
+      "ligand_instance": "4ZR/A1102",
+      "inchikey": "BOPSHQJEVUOWPS-LMOYCYGVSA-N",
+      "smiles": "CO[C@@H]1CCN(c2nccc(Nc3cc4c(cn3)nc([C@@H](C)O)n4[C@@H](C)C(F)(F)F)n2)C[C@@H]1F",
+      "heavy_atoms": 34,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "5CAU",
+        "state": "active",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "2.25",
+        "mean_pocket_b_factor": "54.9",
+        "ligand_code": "4ZR",
+        "ligand_heavy_atoms": "34",
+        "n_poses": "9",
+        "top_vina_score": "-8.299",
+        "top_rmsd": "1.33",
+        "best_of_poses_rmsd": "1.33",
+        "best_pose_rank": "1",
+        "top_success": "True"
+      }
+    },
+    {
+      "pdb_id": "5HG5",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/5HG5.json": {
+          "raw": "fb259bf18a609c8bd4dc1782ce48cd0719d2091714c5c1888b127bc1d7efd9cc",
+          "lf": "5b6f510a3b98fcf70f30c58c4b69f2783089267310f6ea1f9887b4b0fc505ec5",
+          "git_blob_sha256": "5b6f510a3b98fcf70f30c58c4b69f2783089267310f6ea1f9887b4b0fc505ec5"
+        },
+        "receptors/benchmark_v2/5HG5_receptor.pdb": {
+          "raw": "05163d409de760223577c2640bf95ab213380aec6b38abf83e9b8547433b508e",
+          "lf": "26444cb41fe869cf0e883a6c8d78085ec395d6bf048ad593a3706f1112e94c99",
+          "git_blob_sha256": "26444cb41fe869cf0e883a6c8d78085ec395d6bf048ad593a3706f1112e94c99"
+        },
+        "receptors/benchmark_v2/5HG5_ligand.sdf": {
+          "raw": "f40e027e265734e8f64388ac9ac6b9bd6c5fb5abdfc009cac58149677116c5c5",
+          "lf": "104f4217ae22a773df0e9d287b6592e33a79002033c01da1613b2f509624aad7",
+          "git_blob_sha256": "104f4217ae22a773df0e9d287b6592e33a79002033c01da1613b2f509624aad7"
+        }
+      },
+      "ligand_instance": "633/A9001",
+      "inchikey": "JZXKYJJXGSXWTQ-UHFFFAOYSA-N",
+      "smiles": "CCC(=O)Nc1cccc(Oc2nc(Nc3ccc(N4CCN(C)CC4)cc3)nc3[nH]ccc23)c1",
+      "heavy_atoms": 35,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "5HG5",
+        "state": "inactive",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "1.52",
+        "mean_pocket_b_factor": "17.2",
+        "ligand_code": "633",
+        "ligand_heavy_atoms": "35",
+        "n_poses": "9",
+        "top_vina_score": "-8.626",
+        "top_rmsd": "6.295",
+        "best_of_poses_rmsd": "1.645",
+        "best_pose_rank": "2",
+        "top_success": "False"
+      }
+    },
+    {
+      "pdb_id": "5HG8",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/5HG8.json": {
+          "raw": "37befdff33e327d277fa31bc5d6150460b5a512a84f3419d405f30497dcb7a34",
+          "lf": "9a4393b683f1e74ccab28f34fdef88a17ea91719a2564c49406e7f1e516bb775",
+          "git_blob_sha256": "9a4393b683f1e74ccab28f34fdef88a17ea91719a2564c49406e7f1e516bb775"
+        },
+        "receptors/benchmark_v2/5HG8_receptor.pdb": {
+          "raw": "ab1e9cd4545acb49d0ae8bfb47fbc45d575c0fe9c3a18137b74668eba3dc3dcc",
+          "lf": "44db556a923a0b56feafb2741e83ca19db7bd12e5955f0f10208da10a4659953",
+          "git_blob_sha256": "44db556a923a0b56feafb2741e83ca19db7bd12e5955f0f10208da10a4659953"
+        },
+        "receptors/benchmark_v2/5HG8_ligand.sdf": {
+          "raw": "9b462c74a02b94eeb0764dff44c08987ec91f95bf66f2631ba4ffa136477a798",
+          "lf": "a127c60c3c444228f24de61dd7853bd62e7b036cf886691826fe496d854ec1b5",
+          "git_blob_sha256": "a127c60c3c444228f24de61dd7853bd62e7b036cf886691826fe496d854ec1b5"
+        }
+      },
+      "ligand_instance": "634/A9001",
+      "inchikey": "YWNHZBNRKJYHTR-UHFFFAOYSA-N",
+      "smiles": "CCC(=O)Nc1cccc(Oc2nc(Nc3cnn(C)c3)nc3[nH]ccc23)c1",
+      "heavy_atoms": 28,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "5HG8",
+        "state": "inactive",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "1.42",
+        "mean_pocket_b_factor": "17.2",
+        "ligand_code": "634",
+        "ligand_heavy_atoms": "28",
+        "n_poses": "9",
+        "top_vina_score": "-8.387",
+        "top_rmsd": "1.329",
+        "best_of_poses_rmsd": "1.329",
+        "best_pose_rank": "1",
+        "top_success": "True"
+      }
+    },
+    {
+      "pdb_id": "5UG8",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/5UG8.json": {
+          "raw": "6e6c6c97171b39120be00b4fd6887c1b1264c3e665ce63bf323c5c64c440a7a6",
+          "lf": "e6e1dd771e0a097b46d1a11fb4588244bc1b46852a59edbd04b6afc77687b110",
+          "git_blob_sha256": "e6e1dd771e0a097b46d1a11fb4588244bc1b46852a59edbd04b6afc77687b110"
+        },
+        "receptors/benchmark_v2/5UG8_receptor.pdb": {
+          "raw": "b0b922544509766afb28ef9b7ca10614b249cae7dba26234681d92b7a92a9f0c",
+          "lf": "504aefbe02d263178cb286d745555c72cb38a4ba4aa2c101245bd18c66f7a2f7",
+          "git_blob_sha256": "504aefbe02d263178cb286d745555c72cb38a4ba4aa2c101245bd18c66f7a2f7"
+        },
+        "receptors/benchmark_v2/5UG8_ligand.sdf": {
+          "raw": "d3275c88caf6a677dbcf7a88bdfba7fdf7ca4caed729ddbc52e82f49c9b49520",
+          "lf": "c1901c3a2afccf5ba2cbc6b76d96b951c32f0c8761411227a1c6ba8f758ab8e5",
+          "git_blob_sha256": "c1901c3a2afccf5ba2cbc6b76d96b951c32f0c8761411227a1c6ba8f758ab8e5"
+        }
+      },
+      "ligand_instance": "8BP/A9001",
+      "inchikey": "CGULPICMFDDQRH-ZIAGYGMSSA-N",
+      "smiles": "CCC(=O)N[C@@H]1CN(c2nc(Nc3cnn(C)c3)c3ncn(C(C)C)c3n2)C[C@H]1F",
+      "heavy_atoms": 30,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "5UG8",
+        "state": "inactive",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "1.46",
+        "mean_pocket_b_factor": "19.8",
+        "ligand_code": "8BP",
+        "ligand_heavy_atoms": "30",
+        "n_poses": "9",
+        "top_vina_score": "-9.196",
+        "top_rmsd": "2.314",
+        "best_of_poses_rmsd": "2.314",
+        "best_pose_rank": "1",
+        "top_success": "False"
+      }
+    },
+    {
+      "pdb_id": "5UG9",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/5UG9.json": {
+          "raw": "8440ce6f28c24ecbd2ad987f82c7ced7e0a2f88f0aad4ce828e605d70be97941",
+          "lf": "dbd052a09ad6b76771ad1b1b794118ace124144c3cb4f75a039c0633ccfac11c",
+          "git_blob_sha256": "dbd052a09ad6b76771ad1b1b794118ace124144c3cb4f75a039c0633ccfac11c"
+        },
+        "receptors/benchmark_v2/5UG9_receptor.pdb": {
+          "raw": "0120c24e9c377b3fb1345b2cc764f4bb8eb37d0145bcfcda24d52f5a095d5249",
+          "lf": "32883673dd964dc0d303f6e4646fe522c7bb441aefb5e05c73caf595bb3fb6ca",
+          "git_blob_sha256": "32883673dd964dc0d303f6e4646fe522c7bb441aefb5e05c73caf595bb3fb6ca"
+        },
+        "receptors/benchmark_v2/5UG9_ligand.sdf": {
+          "raw": "bb71e2bbb6963893bab8b29a7cb77ec3713eb222653634cf9c4dfe6be57125b7",
+          "lf": "4df64f3575426722488ac44a3cc525a95a35b97257a27eb64416379c1414c3e3",
+          "git_blob_sha256": "4df64f3575426722488ac44a3cc525a95a35b97257a27eb64416379c1414c3e3"
+        }
+      },
+      "ligand_instance": "8AM/A9001",
+      "inchikey": "MJLFLAORJNTNDV-CHWSQXEVSA-N",
+      "smiles": "CCC(=O)N[C@@H]1CN(c2nc(Nc3cn(C)nc3OC)c3ncn(C(C)C)c3n2)C[C@H]1F",
+      "heavy_atoms": 32,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "5UG9",
+        "state": "inactive",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "1.33",
+        "mean_pocket_b_factor": "18.1",
+        "ligand_code": "8AM",
+        "ligand_heavy_atoms": "32",
+        "n_poses": "9",
+        "top_vina_score": "-9.38",
+        "top_rmsd": "2.398",
+        "best_of_poses_rmsd": "2.398",
+        "best_pose_rank": "1",
+        "top_success": "False"
+      }
+    },
+    {
+      "pdb_id": "5UGC",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/5UGC.json": {
+          "raw": "317e9bf0677cdb2c4e5e3d20e9c063fcca21b8eeb5b3a6883e860dd92ecdf5dc",
+          "lf": "6325c1c139fb71e52b57a8b1de73fd6463db9f00a6ee573a0c2b00f303191d50",
+          "git_blob_sha256": "6325c1c139fb71e52b57a8b1de73fd6463db9f00a6ee573a0c2b00f303191d50"
+        },
+        "receptors/benchmark_v2/5UGC_receptor.pdb": {
+          "raw": "f9464ed900d90697dcb03f51cb3c14571968db8bd45d2f2cc03c730e749c8fa6",
+          "lf": "9267f56a25dd3f4fc34076f90e25869e486ec6c655e3bce8b1dab9ed4dbd5e41",
+          "git_blob_sha256": "9267f56a25dd3f4fc34076f90e25869e486ec6c655e3bce8b1dab9ed4dbd5e41"
+        },
+        "receptors/benchmark_v2/5UGC_ligand.sdf": {
+          "raw": "272056755c8e818bebcd26bf3c042517f9f96e019bbd5929aee057d4145e374e",
+          "lf": "c700751f7e1c7ba0beb7fb3cf6ff2af1ec7654a7ade1b36f5d4f288ad8c9def8",
+          "git_blob_sha256": "c700751f7e1c7ba0beb7fb3cf6ff2af1ec7654a7ade1b36f5d4f288ad8c9def8"
+        }
+      },
+      "ligand_instance": "8BS/A9001",
+      "inchikey": "XWNKXCUQRQRAFF-GHMZBOCLSA-N",
+      "smiles": "CCC(=O)N[C@@H]1CN(c2nc(Nc3cn(C)nc3OC)c3ncn(C)c3n2)C[C@H]1F",
+      "heavy_atoms": 30,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "5UGC",
+        "state": "inactive",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "1.58",
+        "mean_pocket_b_factor": "28.6",
+        "ligand_code": "8BS",
+        "ligand_heavy_atoms": "30",
+        "n_poses": "9",
+        "top_vina_score": "-8.91",
+        "top_rmsd": "2.154",
+        "best_of_poses_rmsd": "1.979",
+        "best_pose_rank": "6",
+        "top_success": "False"
+      }
+    },
+    {
+      "pdb_id": "5XDK",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/5XDK.json": {
+          "raw": "53b185353485d9ac2c7d887cb7f3af9947281ebbf07f0b9ad2d4bf9c81130669",
+          "lf": "c96c05903ae3a526393fefe72d1043399b0afecd7185ddfd06e0c5653c1e1e73",
+          "git_blob_sha256": "c96c05903ae3a526393fefe72d1043399b0afecd7185ddfd06e0c5653c1e1e73"
+        },
+        "receptors/benchmark_v2/5XDK_receptor.pdb": {
+          "raw": "2dcae29bae33e9059b59a6b19a21b57110f7c8af68fb5d92031c1db4d14e2cd7",
+          "lf": "c7056e2f1b41966394df2b5602401f034569b126e044575e2292c866caf1a45c",
+          "git_blob_sha256": "c7056e2f1b41966394df2b5602401f034569b126e044575e2292c866caf1a45c"
+        },
+        "receptors/benchmark_v2/5XDK_ligand.sdf": {
+          "raw": "e983b882f4c0ac1b68097e24675197b13f70982695ece58d2a3eba5334227bc7",
+          "lf": "9a73c5d4f038d73f2eab6aba66ec87bca00f11eb6c4a5ed24d57b4ee432ad6f7",
+          "git_blob_sha256": "9a73c5d4f038d73f2eab6aba66ec87bca00f11eb6c4a5ed24d57b4ee432ad6f7"
+        }
+      },
+      "ligand_instance": "8JC/A1101",
+      "inchikey": "HUFOZJXAKZVRNJ-UHFFFAOYSA-N",
+      "smiles": "C=CC(=O)Nc1cccc(Nc2nc(Nc3ccc(N4CCN(C(C)=O)CC4)cc3OC)ncc2C(F)(F)F)c1",
+      "heavy_atoms": 40,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "5XDK",
+        "state": "active",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "2.35",
+        "mean_pocket_b_factor": "31.5",
+        "ligand_code": "8JC",
+        "ligand_heavy_atoms": "40",
+        "n_poses": "9",
+        "top_vina_score": "-8.287",
+        "top_rmsd": "9.028",
+        "best_of_poses_rmsd": "1.219",
+        "best_pose_rank": "3",
+        "top_success": "False"
+      }
+    },
+    {
+      "pdb_id": "6JRX",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/6JRX.json": {
+          "raw": "72c739c782f11f337a7957926ed422e0eefcc240f664da79cd5716b28d1ea96f",
+          "lf": "3b4c5189a50446037a00ba3391cf24ecacba6c2f435ff148bfb1af6d5a25eb9a",
+          "git_blob_sha256": "3b4c5189a50446037a00ba3391cf24ecacba6c2f435ff148bfb1af6d5a25eb9a"
+        },
+        "receptors/benchmark_v2/6JRX_receptor.pdb": {
+          "raw": "1843b2e33347707a51ec5d804d6c15ce392d52b2ef6a236833aa857d30cec0a3",
+          "lf": "ba044bc10fa1f7d728bab2ea8fa0bb3070d0a49082945ac1eb78218a6f703b70",
+          "git_blob_sha256": "ba044bc10fa1f7d728bab2ea8fa0bb3070d0a49082945ac1eb78218a6f703b70"
+        },
+        "receptors/benchmark_v2/6JRX_ligand.sdf": {
+          "raw": "d8f0ce9ce2e6cec2a4af3eb7b35babf6e15bd723ab7325749043947166c2d680",
+          "lf": "206764e12a59707a9b80859df81779d818fdceb0b27b4185fe9c63cf766ba0d8",
+          "git_blob_sha256": "206764e12a59707a9b80859df81779d818fdceb0b27b4185fe9c63cf766ba0d8"
+        }
+      },
+      "ligand_instance": "9JO/A1101",
+      "inchikey": "WVLWGBZNXIVAKC-OGLKEZPNSA-N",
+      "smiles": "CCC(=O)N[C@H]1CC[C@@H](N2C(=O)N(c3ccccc3Cl)Cc3cnc(Nc4ccc(N5CCN(C)CC5)c(C)c4)nc32)CC1",
+      "heavy_atoms": 44,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "6JRX",
+        "state": "active",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "2.2",
+        "mean_pocket_b_factor": "51.9",
+        "ligand_code": "9JO",
+        "ligand_heavy_atoms": "44",
+        "n_poses": "9",
+        "top_vina_score": "-9.579",
+        "top_rmsd": "2.241",
+        "best_of_poses_rmsd": "2.241",
+        "best_pose_rank": "1",
+        "top_success": "False"
+      }
+    },
+    {
+      "pdb_id": "6LUB",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/6LUB.json": {
+          "raw": "12a1d976f2f9db102552b9c718f8294cbc7d427ecd3209ae69e62d35b92db167",
+          "lf": "910f67512af065add2ee289c4ac688d5ae73463f5ca60cfce6f538d4d07c8668",
+          "git_blob_sha256": "910f67512af065add2ee289c4ac688d5ae73463f5ca60cfce6f538d4d07c8668"
+        },
+        "receptors/benchmark_v2/6LUB_receptor.pdb": {
+          "raw": "240d65e212b896198c2e947a2a03635ed0fb9c6170ef5f411239473669411c93",
+          "lf": "37d55995f3c5db298b609453d3c5ad843bc8e9674b5c1baacc9f5ebe2513fba6",
+          "git_blob_sha256": "37d55995f3c5db298b609453d3c5ad843bc8e9674b5c1baacc9f5ebe2513fba6"
+        },
+        "receptors/benchmark_v2/6LUB_ligand.sdf": {
+          "raw": "5504a12dd2eb532e7bfbcd7f46267ccd886b79b8b78478f82e59241f138c627a",
+          "lf": "907e7a6ba5dc58ed7b957fd85d59aa13788a76b27064d691c7dbc3e53a25f664",
+          "git_blob_sha256": "907e7a6ba5dc58ed7b957fd85d59aa13788a76b27064d691c7dbc3e53a25f664"
+        }
+      },
+      "ligand_instance": "EUX/A1101",
+      "inchikey": "KMBMYNDPNVGEFI-UHFFFAOYSA-N",
+      "smiles": "CC(C)n1c2cc(Nc3ccnc(-c4cnn(S(=O)(=O)C5CC5)c4)n3)ncc2c2c(OCC(F)(F)F)cc(N3CCN(C)CC3)cc21",
+      "heavy_atoms": 47,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "6LUB",
+        "state": "active",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "2.32",
+        "mean_pocket_b_factor": "58.1",
+        "ligand_code": "EUX",
+        "ligand_heavy_atoms": "47",
+        "n_poses": "9",
+        "top_vina_score": "-9.465",
+        "top_rmsd": "1.016",
+        "best_of_poses_rmsd": "1.016",
+        "best_pose_rank": "1",
+        "top_success": "True"
+      }
+    },
+    {
+      "pdb_id": "6LUD",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/6LUD.json": {
+          "raw": "c5e91e606e0390ff098894592a685804091055e75a46683c5b301c7d0f680900",
+          "lf": "cc7ae020cc1427d33ced78bd908b8b8a5030ffe2bf51809f88acb93fd6835ea9",
+          "git_blob_sha256": "cc7ae020cc1427d33ced78bd908b8b8a5030ffe2bf51809f88acb93fd6835ea9"
+        },
+        "receptors/benchmark_v2/6LUD_receptor.pdb": {
+          "raw": "8b03ce1abe12180431ba020af0c00fcf3101d5beb0cebbed780600f902b85b28",
+          "lf": "9d49f57992f7c4b8ac2bf61839e7fadf676390e37d99db406f51d9ebf4fba20a",
+          "git_blob_sha256": "9d49f57992f7c4b8ac2bf61839e7fadf676390e37d99db406f51d9ebf4fba20a"
+        },
+        "receptors/benchmark_v2/6LUD_ligand.sdf": {
+          "raw": "dbd722eb39abeb416ed77038beb8a32f822f1d23adba33b164230b6ffab7fee1",
+          "lf": "d6c8fda4cca814b9e1a22e96889cd390f83379032552a78aa2ef728e499081e0",
+          "git_blob_sha256": "d6c8fda4cca814b9e1a22e96889cd390f83379032552a78aa2ef728e499081e0"
+        }
+      },
+      "ligand_instance": "YY3/A1101",
+      "inchikey": "DUYJMQONPNNFPI-UHFFFAOYSA-N",
+      "smiles": "C=CC(=O)Nc1cc(Nc2nccc(-c3cn(C)c4ccccc34)n2)c(OC)cc1N(C)CCN(C)C",
+      "heavy_atoms": 37,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "6LUD",
+        "state": "active",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "2.05",
+        "mean_pocket_b_factor": "55.2",
+        "ligand_code": "YY3",
+        "ligand_heavy_atoms": "37",
+        "n_poses": "9",
+        "top_vina_score": "-7.872",
+        "top_rmsd": "1.384",
+        "best_of_poses_rmsd": "1.384",
+        "best_pose_rank": "1",
+        "top_success": "True"
+      }
+    },
+    {
+      "pdb_id": "7ZYN",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/7ZYN.json": {
+          "raw": "6d015cf756a3a3183a591c82efa331a8212115f65008e1016df8baca73349fd2",
+          "lf": "3831203ac9b9c60e2666624e883cb9e4649444a60535257c10067a33dad61977",
+          "git_blob_sha256": "3831203ac9b9c60e2666624e883cb9e4649444a60535257c10067a33dad61977"
+        },
+        "receptors/benchmark_v2/7ZYN_receptor.pdb": {
+          "raw": "6268d7f40b141eb5ae758ab66f37d94174de17dcbdf32edec1d460075564fdd6",
+          "lf": "9b5800b7616686f1021c2477bbad80fba5d66fdb520c072eaecfc25c6f875264",
+          "git_blob_sha256": "9b5800b7616686f1021c2477bbad80fba5d66fdb520c072eaecfc25c6f875264"
+        },
+        "receptors/benchmark_v2/7ZYN_ligand.sdf": {
+          "raw": "be82f7dc29468993a76603ab54840d9231415a81f3e67a9e46be340084eb3b38",
+          "lf": "d818908d1999b5c36ef26cf131c4c21f255203ad761f41f258ac6feba9fc4b8f",
+          "git_blob_sha256": "d818908d1999b5c36ef26cf131c4c21f255203ad761f41f258ac6feba9fc4b8f"
+        }
+      },
+      "ligand_instance": "0UN/A1101",
+      "inchikey": "ITTRLTNMFYIYPA-UHFFFAOYSA-N",
+      "smiles": "C=CC(=O)Nc1cccc(Oc2nc(Nc3ccc(N4CCN(C)CC4)cc3OC)ncc2Cl)c1",
+      "heavy_atoms": 35,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "7ZYN",
+        "state": "active",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "2.3",
+        "mean_pocket_b_factor": "62.4",
+        "ligand_code": "0UN",
+        "ligand_heavy_atoms": "35",
+        "n_poses": "9",
+        "top_vina_score": "-7.968",
+        "top_rmsd": "8.405",
+        "best_of_poses_rmsd": "6.114",
+        "best_pose_rank": "6",
+        "top_success": "False"
+      }
+    },
+    {
+      "pdb_id": "8A2D",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/8A2D.json": {
+          "raw": "839d2b56c873d63ec7b9263bddbe799c3ea3846404f2f8b848839fb7bef0ebc3",
+          "lf": "1589de5dd1e611e8847da3eda4ef99170dd71c57806ce2d5f4d32793b6d81141",
+          "git_blob_sha256": "1589de5dd1e611e8847da3eda4ef99170dd71c57806ce2d5f4d32793b6d81141"
+        },
+        "receptors/benchmark_v2/8A2D_receptor.pdb": {
+          "raw": "3d245cdc60dbe404ff9d7b215a81284e63b94db6d2d456a65d5125babcd75465",
+          "lf": "c426fbe8e4f8ee21fd627e3e5648d922e76dfeb59393d87faeec95a95c97201e",
+          "git_blob_sha256": "c426fbe8e4f8ee21fd627e3e5648d922e76dfeb59393d87faeec95a95c97201e"
+        },
+        "receptors/benchmark_v2/8A2D_ligand.sdf": {
+          "raw": "3bfa9d7823f8c73499d0885b8cc208f316e2331fe916286b62d3daa9883f7919",
+          "lf": "b295c459506a73dd75454f2652cb633fc522e4518d657022aaae8096ed99d0b0",
+          "git_blob_sha256": "b295c459506a73dd75454f2652cb633fc522e4518d657022aaae8096ed99d0b0"
+        }
+      },
+      "ligand_instance": "KXY/A1103",
+      "inchikey": "XGCQKFFIRIFVIZ-MGBGTMOVSA-N",
+      "smiles": "Cc1c(C#Cc2ccc(CN3CCC(CO)CC3)cc2)cc(C(F)F)c2cn([C@@H](C(=O)Nc3nccs3)c3ncn4c3CCC43CC3)nc12",
+      "heavy_atoms": 49,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "8A2D",
+        "state": "inactive",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "1.11",
+        "mean_pocket_b_factor": "13.4",
+        "ligand_code": "KXY",
+        "ligand_heavy_atoms": "49",
+        "n_poses": "9",
+        "top_vina_score": "-12.12",
+        "top_rmsd": "2.194",
+        "best_of_poses_rmsd": "1.727",
+        "best_pose_rank": "5",
+        "top_success": "False"
+      }
+    },
+    {
+      "pdb_id": "8F1X",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/8F1X.json": {
+          "raw": "6c93a2f8df8745325ab7665b38eb8bb930236fd4e07bccc0d94c82cdc34ccfe3",
+          "lf": "d77d7408717b41d59c022c56a2c4c132a7d16bdd9413685711d6ba259ed5f75a",
+          "git_blob_sha256": "d77d7408717b41d59c022c56a2c4c132a7d16bdd9413685711d6ba259ed5f75a"
+        },
+        "receptors/benchmark_v2/8F1X_receptor.pdb": {
+          "raw": "b03fc877e4397e533b549c5a8d5e465c5406bcb564fbc52274fdcd0d470ccf7c",
+          "lf": "8245ad1bc5a1ed3a1b162c223fa102e50f9995e7016e41f0a0d21f37d071173e",
+          "git_blob_sha256": "8245ad1bc5a1ed3a1b162c223fa102e50f9995e7016e41f0a0d21f37d071173e"
+        },
+        "receptors/benchmark_v2/8F1X_ligand.sdf": {
+          "raw": "477943088fc4dbff1f390b2616d26daa28861ef1cf202df75f5c6129ba2493cd",
+          "lf": "56e569282ad7cfb3137c35aa7254acc1aaef2feb70fa3f495ebbe3255ea26ca9",
+          "git_blob_sha256": "56e569282ad7cfb3137c35aa7254acc1aaef2feb70fa3f495ebbe3255ea26ca9"
+        }
+      },
+      "ligand_instance": "R28/A1101",
+      "inchikey": "CINKQTDSFCVDKO-UHFFFAOYSA-N",
+      "smiles": "CCC(=O)Nc1cc(Nc2ncc(C(=O)OC(C)C)c(-c3cn(C)c4ccccc34)n2)c(OC)cc1N(C)CCN(C)C",
+      "heavy_atoms": 43,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "8F1X",
+        "state": "active",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "2.3",
+        "mean_pocket_b_factor": "65.4",
+        "ligand_code": "R28",
+        "ligand_heavy_atoms": "43",
+        "n_poses": "9",
+        "top_vina_score": "-9.376",
+        "top_rmsd": "1.163",
+        "best_of_poses_rmsd": "1.163",
+        "best_pose_rank": "1",
+        "top_success": "True"
+      }
+    },
+    {
+      "pdb_id": "8SC7",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/8SC7.json": {
+          "raw": "3a3e13079786a2351a3171d84e4e3035aecfba99c98da402628822e1e50596f3",
+          "lf": "06dec3dff57f25695a391a97c91540d12f8b0b0f56ae4eafe84dec5a165ba420",
+          "git_blob_sha256": "06dec3dff57f25695a391a97c91540d12f8b0b0f56ae4eafe84dec5a165ba420"
+        },
+        "receptors/benchmark_v2/8SC7_receptor.pdb": {
+          "raw": "7f780cc448325450cb09b57c30264dcc1d54477e1baab6f6de058b253396334c",
+          "lf": "d8f5a8f7a02be12d807e5d0a2a752965792ca4563dc166a015aa6506a7c6567c",
+          "git_blob_sha256": "d8f5a8f7a02be12d807e5d0a2a752965792ca4563dc166a015aa6506a7c6567c"
+        },
+        "receptors/benchmark_v2/8SC7_ligand.sdf": {
+          "raw": "3e3dca1ad8733a5d3c2d2d146ae56880dca42e3a2859c8daab1baf712133e17c",
+          "lf": "507a2eeef231bdb4b6e7532147d6aac1e17c7d6e584d05ab708fb9d070899e11",
+          "git_blob_sha256": "507a2eeef231bdb4b6e7532147d6aac1e17c7d6e584d05ab708fb9d070899e11"
+        }
+      },
+      "ligand_instance": "D0D/A1103",
+      "inchikey": "LPJIZDSOUGHTNB-CQSZACIVSA-N",
+      "smiles": "C[C@@H](Nc1ncnc2ccc(-c3cnc(Cl)c(NS(C)(=O)=O)c3)cc12)c1ccccc1",
+      "heavy_atoms": 31,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "8SC7",
+        "state": "active",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "1.98",
+        "mean_pocket_b_factor": "52.1",
+        "ligand_code": "D0D",
+        "ligand_heavy_atoms": "31",
+        "n_poses": "9",
+        "top_vina_score": "-8.589",
+        "top_rmsd": "6.468",
+        "best_of_poses_rmsd": "3.505",
+        "best_pose_rank": "2",
+        "top_success": "False"
+      }
+    },
+    {
+      "pdb_id": "9BY4",
+      "status": "prepared",
+      "hashes": {
+        "receptors/benchmark_v2/9BY4.json": {
+          "raw": "2d651bb90c31332f1fa5d95a9972bab0f2497d43e4c7e5647e4abd5e9cfa30fb",
+          "lf": "629a42ebe4987e415dc03f833d2e615b1f3c9049ddcccc869f593da1c148a9ed",
+          "git_blob_sha256": "629a42ebe4987e415dc03f833d2e615b1f3c9049ddcccc869f593da1c148a9ed"
+        },
+        "receptors/benchmark_v2/9BY4_receptor.pdb": {
+          "raw": "a317b658e6881f9e861144b097e25e1a97981e6fa42a54e370827529539850d3",
+          "lf": "c43aad594516958156c99dfc8c511b6b9b28abf5bcf0e0637ecdd54632c6201e",
+          "git_blob_sha256": "c43aad594516958156c99dfc8c511b6b9b28abf5bcf0e0637ecdd54632c6201e"
+        },
+        "receptors/benchmark_v2/9BY4_ligand.sdf": {
+          "raw": "a96a93d9c0b7127a5aa4aee75836893d0029d2f5006cd52338958dad84e35901",
+          "lf": "c370218d4312318db04af92a45c46cc3bdc8f8619a9466fd1dbfe16e8729f2f1",
+          "git_blob_sha256": "c370218d4312318db04af92a45c46cc3bdc8f8619a9466fd1dbfe16e8729f2f1"
+        }
+      },
+      "ligand_instance": "Q6K/A1302",
+      "inchikey": "UHTBXBRYOKJTAN-UHFFFAOYSA-N",
+      "smiles": "CCC(=O)Nc1cc(Nc2nccc(-c3cn(C)c4ccccc34)n2)c(OC)cc1N(C)CCN(C)C",
+      "heavy_atoms": 37,
+      "chain": "A",
+      "vina_seed0": {
+        "pdb_id": "9BY4",
+        "state": "active",
+        "seed": "0",
+        "vina_seed": "1",
+        "resolution_angstrom": "2.31",
+        "mean_pocket_b_factor": "79.9",
+        "ligand_code": "Q6K",
+        "ligand_heavy_atoms": "37",
+        "n_poses": "9",
+        "top_vina_score": "-7.771",
+        "top_rmsd": "1.202",
+        "best_of_poses_rmsd": "1.202",
+        "best_pose_rank": "1",
+        "top_success": "True"
+      }
+    }
+  ],
+  "identity_unit": "PDB and ligand instance; same chemistry across different structures retained",
+  "reference_coordinates": "scoring only"
+}

@@ -1,0 +1,6 @@
+Source: Michael 679229c0 benchmark_v2 inputs, LF equality checked against git blobs. Raw inputs not modified.
+Inference: run_batch.py 0 3 then run_batch.py 3 17, batch10 samples10 fixed official image/config and readonly existing caches; no retries. Exact argv per sample command.json. Reference coordinates never passed as ligand input.
+Scoring exact command per sample scoring_command.json; PoseBusters redock non-RMSD checks; symmetric in-place heavy atom CalcRMS, no alignment. Independent RMSD recompute tolerance 1e-10; full PB fields checked.
+17 new attempts; 3POZ/3W33/8A27 reused only, total20. First9 means confidence ranks1..9. best9_joint means ANY first9 pose simultaneously RMSD<=2 and PB-valid; best9_rmsd_pose_joint means the lowest-RMSD pose itself meets both.
+Historical Vina seed0 known-pocket values are separately labeled; no Vina PB claims or equal blind-docking comparison. Historical Vina input runtime hashes not reverified.
+All successes and failures retain a row. CSV all200_poses includes 170 new and30 reused poses.

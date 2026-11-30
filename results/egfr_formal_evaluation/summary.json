@@ -1,0 +1,46 @@
+{
+  "new17_denominator": 17,
+  "all20_denominator": 20,
+  "new17_status": {
+    "scored": 17
+  },
+  "new17_top1_joint": 3,
+  "new17_best9_joint": 6,
+  "all20_top1_joint": 5,
+  "all20_best9_joint": 8,
+  "method_note": "Vina historical known-pocket seed0; DiffDock blind docking. No claim of equal search information or newly verified historical Vina runtime input hashes.",
+  "protected_files_unchanged": true,
+  "new17_metrics": {
+    "denominator": 17,
+    "scored": 17,
+    "runtime_failed": 0,
+    "preparation_failed": 0,
+    "no_pose": 0,
+    "unreadable_pose": 0,
+    "top1_le2": 13,
+    "best9_le2": 15,
+    "top1_pb_valid": 5,
+    "top1_joint": 3,
+    "any_first9_joint": 6,
+    "min_rmsd_first9_pose_joint": 2,
+    "vina_known_pocket_top1_le2": 6,
+    "vina_known_pocket_best9_le2": 11
+  },
+  "all20_metrics": {
+    "denominator": 20,
+    "scored": 20,
+    "runtime_failed": 0,
+    "preparation_failed": 0,
+    "no_pose": 0,
+    "unreadable_pose": 0,
+    "top1_le2": 15,
+    "best9_le2": 17,
+    "top1_pb_valid": 7,
+    "top1_joint": 5,
+    "any_first9_joint": 8,
+    "min_rmsd_first9_pose_joint": 3,
+    "vina_known_pocket_top1_le2": 8,
+    "vina_known_pocket_best9_le2": 14
+  },
+  "inference_seconds_new17": 1173.7547873002477
+}
