@@ -68,6 +68,20 @@ Without the raw Tox21 table the API reports uncalibrated scores and says so in
 scores as if they were calibrated probabilities. Run
 `python src/00_fetch_data.py` to download the data and enable calibration.
 
+## Course demo
+
+1. Start both processes above and select UniProt target `P00533` (human EGFR).
+2. Run the prefilled examples. The result table contains binding scores in KIBA
+   units, toxicity scores and applicability flags. Ethanol demonstrates an
+   out-of-domain result and the final invalid input retains its row with an error.
+3. Open the aspirin row to show the twelve endpoint scores and the EGFR reference
+   co-crystal (1M17 or 4HJO). The structure is the experimental receptor and
+   its native ligand. Predictions for the input molecule are provided by
+   the screening models; offline docking results are documented separately.
+4. Open the [submission PDF](../docs/report/report.pdf) and the
+   [EGFR evaluation data](../results/egfr_formal_evaluation/). The report
+   describes 20 structures and the known-pocket Vina and blind DiffDock conditions.
+
 ## Endpoints
 
 | Method | Path | Purpose |

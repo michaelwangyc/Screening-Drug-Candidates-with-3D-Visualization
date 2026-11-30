@@ -154,8 +154,6 @@ Paired, same-seed differences (mean ± sample SD of five differences):
 
 PCGrad's paired mean is slightly below joint training on both primary metrics in these five seeds; this is descriptive, not a significance test or proof of equivalence. The soft-sharing weight 0.5 was selected before formal testing using only the mean best validation objective across five seeds: 0.1 = 1.3983, 0.5 = 1.4096, 2 = 1.3225, 5 = 1.2568. The weight multiplies affinity loss; no test metric entered this choice.
 
-The DiffDock comparison harness was not run and contributes no results to this report.
-
 Reproducibility is limited: same-seed validation candidates and formal runs followed different early-stopping trajectories (candidate → formal epochs: 60→34, 53→60, 40→60, 55→40, 47→28). The cause was not established. The formal data use the recorded five runs as executed; they are not claimed to be bitwise or trajectory-reproducible.
 
 ## 5. Can the output be used?
@@ -165,6 +163,17 @@ Reproducibility is limited: same-seed validation candidates and formal runs foll
 **Not outside the training chemistry.** Of 14 literature reference compounds, 5 are genuinely external and the model reproduces 40% of those expectations - n=5, too small to conclude from, reported because the classification half otherwise has no external check at all. The informative failure is cyclohexanol: 7 heavy atoms, below the pipeline's own 10-heavy-atom training filter, and the forest confidently predicts 0.936 for mitochondrial toxicity. An applicability-domain gate is not optional.
 
 **Docking works, modestly.** AutoDock Vina AutoDock Vina v1.2.7 redocked all 20 cognate ligands into their own receptors, 100 runs over 5 seeds. Top-pose success at the standard 2.0 Å cutoff is 41.0%, rising to 76.0% if any of the nine returned poses counts - so the engine usually finds the right pose and often mis-ranks it. Median top-pose RMSD 2.152 Å. Stratified by conformation the active set scores 48.0% against 34.0%, but the active entries are systematically lower resolution (2.22 vs 1.44 Å) with higher pocket B-factors, so that difference cannot be attributed to the conformation. Redocking is the easiest docking task there is; this is a sanity check, not a validation.
+
+### EGFR DiffDock blind redocking
+
+| Metric | New 17 structures | All 20 structures |
+| --- | ---: | ---: |
+| Successfully scored | 17/17 | 20/20 |
+| Top-1 symmetry-corrected RMSD ≤ 2 Å | 13/17 | 15/20 |
+| Top-1 RMSD ≤ 2 Å and PoseBusters-valid | 3/17 | 5/20 |
+| At least one of the first nine poses meets both criteria | 6/17 | 8/20 |
+
+All runs targeted public human EGFR co-crystals. DiffDock searched the whole receptor; the historical Vina comparison used the co-crystal ligand's pocket and has no newly scored PoseBusters results. The PoseBusters criterion excludes RMSD, which is measured separately in the original frame. Across all 20 structures, only 5 of the 15 RMSD-successful top-ranked poses also passed the validity checks. The structures share one target; this does not establish prospective screening reliability. See [the run and pose tables](results/egfr_formal_evaluation/).
 
 ## 6. Reproducibility
 
@@ -199,5 +208,5 @@ Known bugs we found in our own work and fixed, listed because they are the part 
 | [`results/DATA_AUDIT.md`](results/DATA_AUDIT.md) | all integrity checks, one row each |
 | [`PROMPTS.md`](PROMPTS.md) | every prompt used, with date and purpose |
 
-Reproduce from scratch: `pip install --no-deps -r requirements.txt`, then `src/01` through `src/37` in order - those produce every legacy pipeline measurement quoted above. `src/38` exports the committed models; `src/39`-`src/41` add multi-task and cross-target docking results. The `src/42_diffdock_compare.py` harness was not run and contributes no results. `src/15_data_audit.py` checks the legacy artefacts and `src/08_verify_repro.py --with-rf` checks that they rebuild byte-identically.
+Reproduce from scratch: `pip install --no-deps -r requirements.txt`, then `src/01` through `src/37` in order - those produce every legacy pipeline measurement quoted above. `src/38` exports the committed models; `src/39`-`src/41` add multi-task and cross-target docking results. The formal EGFR DiffDock scores and frozen inputs are archived under `results/egfr_formal_evaluation/`. `src/15_data_audit.py` checks the legacy artefacts and `src/08_verify_repro.py --with-rf` checks that they rebuild byte-identically.
 

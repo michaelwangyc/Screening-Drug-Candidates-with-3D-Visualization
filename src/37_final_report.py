@@ -48,6 +48,7 @@ def main() -> int:
     chem = load("chemical_space_overlap_kiba.json")
     bench = load("docking_benchmark_v2.json")
     dock = load("self_docking.json")
+    egfr_docking = load("egfr_formal_evaluation/summary.json")
     audit = load("data_audit.json")
     repro = load("reproducibility.json")
     external = load("external_comparison.json")
@@ -443,9 +444,6 @@ def main() -> int:
         f"{validation_summary.loc[validation_summary['loss_weight'] == 5.0, 'mean'].iloc[0]:.4f}. "
         "The weight multiplies affinity loss; no test metric entered this choice.")
     add("")
-    add("The DiffDock comparison harness was not run and contributes no results "
-        "to this report.")
-    add("")
     add("Reproducibility is limited: same-seed validation candidates and formal "
         "runs followed different early-stopping trajectories (candidate → formal "
         "epochs: 60→34, 53→60, 40→60, 55→40, 47→28). The cause was not "
@@ -493,6 +491,32 @@ def main() -> int:
         f"B-factors, so that difference cannot be attributed to the conformation. "
         f"Redocking is the easiest docking task there is; this is a sanity check, not "
         f"a validation.")
+    add("")
+
+    add("### EGFR DiffDock blind redocking")
+    add("")
+    add("| Metric | New 17 structures | All 20 structures |")
+    add("| --- | ---: | ---: |")
+    for label, metric in (
+        ("Successfully scored", "scored"),
+        ("Top-1 symmetry-corrected RMSD ≤ 2 Å", "top1_le2"),
+        ("Top-1 RMSD ≤ 2 Å and PoseBusters-valid", "top1_joint"),
+        ("At least one of the first nine poses meets both criteria", "any_first9_joint"),
+    ):
+        new = egfr_docking["new17_metrics"]
+        total = egfr_docking["all20_metrics"]
+        add(f"| {label} | {new[metric]}/{new['denominator']} | "
+            f"{total[metric]}/{total['denominator']} |")
+    add("")
+    add("All runs targeted public human EGFR co-crystals. DiffDock searched the "
+        "whole receptor; the historical Vina comparison used the co-crystal "
+        "ligand's pocket and has no newly scored PoseBusters results. The "
+        "PoseBusters criterion excludes RMSD, which is measured separately "
+        "in the original frame. Across all 20 structures, only 5 of the 15 "
+        "RMSD-successful top-ranked poses also passed the validity checks. "
+        "The structures share one target; this does not establish prospective "
+        "screening reliability. See "
+        "[the run and pose tables](results/egfr_formal_evaluation/).")
     add("")
 
     # ================= 6 reproducibility =================
@@ -569,8 +593,8 @@ def main() -> int:
         "`src/01` through `src/37` in order - those produce every legacy pipeline "
         f"measurement quoted above. `src/38` exports the committed models; "
         "`src/39`-`src/41` add multi-task and cross-target docking results. "
-        "The `src/42_diffdock_compare.py` harness was not run and contributes no "
-        "results. `src/15_data_audit.py` checks the legacy artefacts and "
+        "The formal EGFR DiffDock scores and frozen inputs are archived under "
+        "`results/egfr_formal_evaluation/`. `src/15_data_audit.py` checks the legacy artefacts and "
         "`src/08_verify_repro.py --with-rf` checks that they rebuild "
         "byte-identically.")
     add("")

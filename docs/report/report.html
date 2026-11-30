@@ -22,6 +22,7 @@ h1 { font-size: 15pt; line-height: 1.25; margin: 0 0 6pt; text-align: left; }
 h2 { font-size: 12pt; margin: 13pt 0 4pt; text-align: left; }
 h3 { font-size: 11pt; margin: 9pt 0 3pt; font-style: italic; font-weight: 400;
      text-align: left; }
+h2, h3 { break-after: avoid; }
 p  { margin: 0 0 5pt; }
 ul, ol { margin: 0 0 5pt; padding-left: 16pt; }
 li { margin: 0 0 2pt; }
@@ -97,7 +98,8 @@ the shared-GIN concern: PCGrad did not improve the mean over simultaneous joint
 training on either primary task metric. The earlier seven-arm, three-seed study
 is retained below as a historical training-order diagnostic. Our 20-structure
 docking benchmark was replaced by 513 cross-target complexes with
-physical-validity checking; the separate DiffDock comparison was not run.
+physical-validity checking. A separate 20-structure EGFR DiffDock study found
+15 top-ranked poses within 2 Å, of which 5 also passed physical-validity checks.
 </div>
 
 <h2>1. Introduction</h2>
@@ -382,7 +384,31 @@ excluded complexes are therefore if anything slightly easier, so the exclusion
 pushes the reported rate down. The per-target spread that one binding site could
 never have shown: Astex 62.3% against PoseBusters 50.8% on the same protocol.</p>
 
-<h3>4.6 The application</h3>
+<h3>4.6 EGFR blind redocking with DiffDock</h3>
+<table>
+<thead><tr><th>DiffDock outcome</th><th>New 17</th><th>All 20</th></tr></thead>
+<tbody>
+<tr><td>Complexes successfully scored</td><td>17/17</td><td>20/20</td></tr>
+<tr><td>Top-1 RMSD ≤ 2 Å</td><td>13/17</td><td>15/20</td></tr>
+<tr><td>Top-1 RMSD ≤ 2 Å and PoseBusters-valid</td><td>3/17</td><td>5/20</td></tr>
+<tr><td>At least one of the first nine poses meets both criteria</td><td>6/17</td><td>8/20</td></tr>
+<tr><td>PoseBusters-valid poses</td><td>37/170</td><td>56/200</td></tr>
+</tbody>
+</table>
+<p>The first three runs were reused as a pilot, and 17 were added on an RTX 3080.
+RMSD used a symmetry-corrected comparison in the original coordinate frame.
+PoseBusters used the non-RMSD checks to assess geometry separately. The 8A27
+predictions deviated from the reference and all ten failed the minimum
+protein-distance check even though the reference passed.</p>
+<p>DiffDock searched the whole receptor. Historical Vina runs used co-crystal
+pocket information and were not re-scored for PoseBusters. Their historical
+top-1 RMSD success was 8/20. These are redocking cases for a single target,
+so the comparison describes the two protocols and does not measure prospective
+screening or performance on unseen targets. The
+<a href="https://github.com/michaelwangyc/Screening-Drug-Candidates-with-3D-Visualization/tree/Michael/results/egfr_formal_evaluation">run and pose tables</a>
+record the individual scores and denominators.</p>
+
+<h3>4.7 The application</h3>
 
 <figure>
   <img src="../report-app-table.png"
@@ -484,12 +510,7 @@ three seeds and should be read as historical evidence.</li>
 <p>The proposal committed to a generative SMILES model for candidate molecules;
 we abandoned it deliberately, as it is weakly coupled to the reliability question
 the project answers and could not be evaluated credibly in the time available.
-The DiffDock comparison has a complete, checked harness
-(<code>src/42_diffdock_compare.py</code>) that was never run: DiffDock pins
-Python 3.9.18 and torch 1.13.1+cu117 against our 3.11.17 and 2.14.1+cu126, so it
-requires its official container, whose builder stage consumed over 20 GB of
-intermediate layers twice without finishing on a host disk that was 919 of 931 GB
-full with unrelated data. It is reported as not run rather than estimated. The
+The
 queue and database in the original design were dropped: inference takes 0.19 s for
 eleven molecules, so neither would change any answer.</p>
 
