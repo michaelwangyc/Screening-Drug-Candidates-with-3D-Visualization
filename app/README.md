@@ -93,6 +93,22 @@ The checked-in SDF is the RTX 3080 output, SHA-256
 See the [pilot archive](../results/egfr_three_complex_archive/) for scoring.
 Selecting an unrelated molecule shows that no prediction is available.
 
+## Generated SMILES batch
+
+Use **Load generated candidates** to load the seven valid, distinct molecules
+absent from both training subsets, then select a target and click **Screen**.
+The application uses the existing screening and applicability rules for those
+molecules. In the 256-sequence batch, 8 sequences parsed in RDKit (3.125%),
+all 8 were distinct, and 7 were absent from the training subsets. The low
+parse rate is a limitation of this small language-model run. The application
+loads the frozen batch, so viewing or screening it needs no training or GPU.
+
+The 3080 run used a two-layer character GRU. Initial language-model training
+and fine-tuning used disjoint subsets of de-duplicated KIBA molecule strings;
+affinity, target and toxicity labels were not training objectives.
+[`models/smiles_generated_batch.json`](../models/smiles_generated_batch.json)
+records configuration, provenance and the validated rows.
+
 ## New EGFR docking jobs
 
 On the RTX 3080 host, run the backend in a Python environment with the screening
@@ -123,6 +139,7 @@ held in memory and are cleared by a backend restart.
 | POST | `/api/screen` | submit a batch, returns `job_id` |
 | GET | `/api/screen/{job_id}` | poll; `status` is `running`, `done` or `error` |
 | GET | `/api/molecule?smiles=` | 2D SVG, atom attribution, nearest neighbour |
+| GET | `/api/generated-candidates` | validated generated batch and count summary |
 | GET | `/api/structures` | co-crystal structures available for the 3D view |
 | GET | `/api/predicted-pose?smiles=…&target_id=…` | archived pose and validation status for an exact molecule–target match |
 

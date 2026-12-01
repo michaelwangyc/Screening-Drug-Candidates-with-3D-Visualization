@@ -15,6 +15,7 @@ rather than hidden.
 
 from __future__ import annotations
 
+import json
 import sys
 import threading
 import time
@@ -244,3 +245,13 @@ def predicted_pose_asset(kind: str) -> Response:
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Archived pose asset is unavailable.")
     return Response(content=path.read_bytes(), media_type=media_type)
+
+
+@app.get("/api/generated-candidates")
+def generated_candidates() -> dict:
+    """Return the frozen, validated batch sampled from the fine-tuned model."""
+    path = ROOT / "models" / "smiles_generated_batch.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503, "The validated candidate batch is unavailable.") from exc

@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   getModels,
   getTargets,
+  getGeneratedCandidates,
   submitScreen,
   waitForJob,
   type ModelsResponse,
@@ -54,6 +55,8 @@ export default function App() {
   const [status, setStatus] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loadingCandidates, setLoadingCandidates] = useState(false);
+  const [generationSummary, setGenerationSummary] = useState("");
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [focus, setFocus] = useState<ScreenRow | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("input");
@@ -75,6 +78,20 @@ export default function App() {
       .then(setModels)
       .catch((e: Error) => setError(e.message));
   }, []);
+
+  async function loadGeneratedCandidates() {
+    setLoadingCandidates(true);
+    setError(null);
+    try {
+      const batch = await getGeneratedCandidates();
+      setSmilesText(batch.smiles.join("\n"));
+      setGenerationSummary(`${batch.valid}/${batch.sampled} valid sequences · ${batch.unique} unique · ${batch.smiles.length} loaded`);
+    } catch (error) {
+      setError((error as Error).message);
+    } finally {
+      setLoadingCandidates(false);
+    }
+  }
 
   const run = async () => {
     const smiles = smilesText
@@ -153,7 +170,7 @@ export default function App() {
           <span>Molecules (one SMILES per line)</span>
           <textarea
             value={smilesText}
-            onChange={(e) => setSmilesText(e.target.value)}
+            onChange={(e) => { setSmilesText(e.target.value); setGenerationSummary(""); }}
             rows={9}
             spellCheck={false}
           />
@@ -186,7 +203,11 @@ export default function App() {
             />
           </label>
 
-          <button onClick={run} disabled={busy}>
+          <button type="button" onClick={() => void loadGeneratedCandidates()} disabled={busy || loadingCandidates}>
+            {loadingCandidates ? "Loading candidates…" : "Load generated candidates"}
+          </button>
+          {generationSummary && <p className="muted small" aria-live="polite">{generationSummary}</p>}
+          <button onClick={run} disabled={busy || loadingCandidates}>
             {busy ? "scoring…" : "Screen"}
           </button>
           {status && <p className="muted small">{status}</p>}

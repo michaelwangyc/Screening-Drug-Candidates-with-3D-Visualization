@@ -125,6 +125,9 @@ async function get<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+export const getGeneratedCandidates = () =>
+  get<{ smiles: string[]; sampled: number; valid: number; unique: number }>("/api/generated-candidates");
+
 export const getHealth = () => get<Record<string, unknown>>("/api/health");
 export const getTargets = () =>
   get<{ n_targets: number; embedding_model: string; targets: TargetInfo[] }>(

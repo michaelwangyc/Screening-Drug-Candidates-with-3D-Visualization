@@ -1,0 +1,158 @@
+{
+  "smiles": [
+    "CC(C)(C)c1[nH]nc2ccccc12",
+    "COc1ccc(C2=C(c3ccncc3)C=C2)cc1",
+    "COc1cc2c(NC(=O)Nc3cccc(Cl)c3F)ccc-2cc(C(C)(C)C)c1O",
+    "Cc1ccc(O)cc1OC(N)=O",
+    "O=c1cc1NCc1ccc(N2CCOCC2)cc1",
+    "O=C(NC1CCOCC1)c1ccc2nc(=O)c1-2",
+    "CC1=CC=C(NC(=O)Nc2ccc(-c3c[nH]c4ncccc34)cc2C(F)(F)F)C=CC(F)=C1F"
+  ],
+  "sampled": 256,
+  "valid": 8,
+  "unique": 8,
+  "summary": {
+    "raw_sequences": 256,
+    "terminated": 256,
+    "rdkit_valid": 8,
+    "validity_rate": 0.03125,
+    "canonical_unique_valid": 8,
+    "novel_canonical_unique": 7,
+    "novel_inchikey_unique": 7,
+    "candidate_rows": 7,
+    "finetune_loaded_pretrain_checkpoint": true,
+    "checkpoints_differ": true,
+    "limitations": "Small single-source proof of actual pretraining/fine-tuning. RDKit validity is not efficacy, safety, synthesizability or drug-likeness. KIBA is kinase-enriched; unconditional does not remove source bias. No label/target optimization; holdout not used for checkpoint selection."
+  },
+  "training_config": {
+    "seed": 6140,
+    "architecture": "2-layer unidirectional GRU",
+    "embedding_dim": 48,
+    "hidden_dim": 128,
+    "layers": 2,
+    "batch_size": 128,
+    "max_smiles_characters": 120,
+    "pretrain_epochs": 40,
+    "finetune_epochs": 20,
+    "pretrain_lr": 0.002,
+    "finetune_lr": 0.0003,
+    "generation_count": 256,
+    "temperature": 0.8,
+    "generation_seed": 6141,
+    "source_url": "https://tdcommons.ai/multi_pred_tasks/dti/",
+    "source_sha256": "eb77bed3ba64cc0cd07e05ff7f4b94f94a866a54cf673bb2c798cfeb0ebe2322",
+    "data_splits_sha256": "cd0fc5e04aac6beca871e2ac82724dee62d02c6dbda27038c41ec17ea6c3a461",
+    "source_columns_read": [
+      "ID1",
+      "X1"
+    ],
+    "raw_rows": 117657,
+    "raw_unique_smiles": 2068,
+    "excluded_raw_unique": 130,
+    "eligible_unique_inchikey": 1938,
+    "split_counts": {
+      "pretrain": 1356,
+      "finetune": 388,
+      "holdout": 194
+    },
+    "split_overlap": false,
+    "selection": "single fragment, elements C N O F P S Cl Br I, heavy atoms 10-50, MW150-600, canonical length<=120; no activity labels",
+    "versions": {
+      "torch": "2.14.1+cu126",
+      "rdkit": "2026.9.1",
+      "numpy": "2.4.6",
+      "pandas": "3.0.6"
+    },
+    "device": "NVIDIA GeForce RTX 3080",
+    "parameters": 184593
+  },
+  "verification": {
+    "checkpoint_reload_generation_exact_match": true,
+    "raw_count": 256,
+    "rdkit_valid": 8,
+    "canonical_unique": 8,
+    "novel_vs_training": 7,
+    "candidate_set_recomputed_equal": true,
+    "all_manifest_hashes_match": true,
+    "pretrain_finetune_molecular_overlap": 0
+  },
+  "included_candidates": [
+    {
+      "raw_smiles": "CC(C)(C)c1[nH]nc2ccccc12",
+      "terminated": true,
+      "sample_id": 13,
+      "rdkit_valid": true,
+      "canonical_smiles": "CC(C)(C)c1[nH]nc2ccccc12",
+      "inchikey": "PCJCYWZFDBHLGN-UHFFFAOYSA-N",
+      "novel_vs_training_canonical": true,
+      "novel_vs_training_inchikey": true,
+      "novel_vs_eligible_source": true
+    },
+    {
+      "raw_smiles": "COc1ccc(-c2c(-c3ccncc3)cc2)cc1",
+      "terminated": true,
+      "sample_id": 132,
+      "rdkit_valid": true,
+      "canonical_smiles": "COc1ccc(C2=C(c3ccncc3)C=C2)cc1",
+      "inchikey": "MFIDUEDZLGGLPE-UHFFFAOYSA-N",
+      "novel_vs_training_canonical": true,
+      "novel_vs_training_inchikey": true,
+      "novel_vs_eligible_source": true
+    },
+    {
+      "raw_smiles": "CC(C)(C)c1cc2ccc(NC(=O)Nc3cccc(Cl)c3F)c2cc(OC)c1O",
+      "terminated": true,
+      "sample_id": 171,
+      "rdkit_valid": true,
+      "canonical_smiles": "COc1cc2c(NC(=O)Nc3cccc(Cl)c3F)ccc-2cc(C(C)(C)C)c1O",
+      "inchikey": "AUZNOMFFNMKFOA-UHFFFAOYSA-N",
+      "novel_vs_training_canonical": true,
+      "novel_vs_training_inchikey": true,
+      "novel_vs_eligible_source": true
+    },
+    {
+      "raw_smiles": "Cc1ccc(O)cc1OC(N)=O",
+      "terminated": true,
+      "sample_id": 193,
+      "rdkit_valid": true,
+      "canonical_smiles": "Cc1ccc(O)cc1OC(N)=O",
+      "inchikey": "ZYIPFORYMYOWQN-UHFFFAOYSA-N",
+      "novel_vs_training_canonical": true,
+      "novel_vs_training_inchikey": true,
+      "novel_vs_eligible_source": true
+    },
+    {
+      "raw_smiles": "O=c1c(NCc2ccc(N4CCOCC4)cc2)c1",
+      "terminated": true,
+      "sample_id": 235,
+      "rdkit_valid": true,
+      "canonical_smiles": "O=c1cc1NCc1ccc(N2CCOCC2)cc1",
+      "inchikey": "ACFSGCKSKUAGAC-UHFFFAOYSA-N",
+      "novel_vs_training_canonical": true,
+      "novel_vs_training_inchikey": true,
+      "novel_vs_eligible_source": true
+    },
+    {
+      "raw_smiles": "O=c1c2c(C(=O)NC3CCOCC3)ccc2n1",
+      "terminated": true,
+      "sample_id": 247,
+      "rdkit_valid": true,
+      "canonical_smiles": "O=C(NC1CCOCC1)c1ccc2nc(=O)c1-2",
+      "inchikey": "YKANMTUQPKKYLI-UHFFFAOYSA-N",
+      "novel_vs_training_canonical": true,
+      "novel_vs_training_inchikey": true,
+      "novel_vs_eligible_source": true
+    },
+    {
+      "raw_smiles": "Cc1ccc(NC(=O)Nc2ccc(-c3c[nH]c4ncccc34)cc2C(F)(F)F)ccc(F)c1F",
+      "terminated": true,
+      "sample_id": 252,
+      "rdkit_valid": true,
+      "canonical_smiles": "CC1=CC=C(NC(=O)Nc2ccc(-c3c[nH]c4ncccc34)cc2C(F)(F)F)C=CC(F)=C1F",
+      "inchikey": "FBCHMGCUMYASQR-UHFFFAOYSA-N",
+      "novel_vs_training_canonical": true,
+      "novel_vs_training_inchikey": true,
+      "novel_vs_eligible_source": true
+    }
+  ]
+}
