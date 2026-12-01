@@ -1,0 +1,19 @@
+{
+  "state_dict_only_both_checkpoints": true,
+  "checkpoint_hashes_match": true,
+  "checkpoints_differ": true,
+  "parameters": 184593,
+  "checkpoint_reload_generation_exact_match": true,
+  "raw_count": 256,
+  "terminated": 256,
+  "rdkit_valid": 8,
+  "canonical_unique": 8,
+  "novelty_recomputed": true,
+  "novel_vs_training": 7,
+  "versions": {
+    "torch": "2.14.1+cu126",
+    "rdkit": "2026.09.1"
+  },
+  "splits_sha256_match": true,
+  "all_split_overlaps_zero": true
+}

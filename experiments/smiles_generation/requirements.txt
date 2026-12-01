@@ -1,0 +1,5 @@
+# Recorded environment: Python 3.11, CUDA-enabled PyTorch build 2.14.1+cu126.
+torch==2.14.1
+rdkit==2026.9.1
+numpy==2.4.6
+pandas==3.0.6

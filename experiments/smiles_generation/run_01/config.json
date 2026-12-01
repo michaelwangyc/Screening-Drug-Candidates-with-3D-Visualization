@@ -1,0 +1,42 @@
+{
+  "seed": 6140,
+  "architecture": "2-layer unidirectional GRU",
+  "embedding_dim": 48,
+  "hidden_dim": 128,
+  "layers": 2,
+  "batch_size": 128,
+  "max_smiles_characters": 120,
+  "pretrain_epochs": 40,
+  "finetune_epochs": 20,
+  "pretrain_lr": 0.002,
+  "finetune_lr": 0.0003,
+  "generation_count": 256,
+  "temperature": 0.8,
+  "generation_seed": 6141,
+  "source_url": "https://tdcommons.ai/multi_pred_tasks/dti/",
+  "source_sha256": "eb77bed3ba64cc0cd07e05ff7f4b94f94a866a54cf673bb2c798cfeb0ebe2322",
+  "data_splits_sha256": "cd0fc5e04aac6beca871e2ac82724dee62d02c6dbda27038c41ec17ea6c3a461",
+  "source_columns_read": [
+    "ID1",
+    "X1"
+  ],
+  "raw_rows": 117657,
+  "raw_unique_smiles": 2068,
+  "excluded_raw_unique": 130,
+  "eligible_unique_inchikey": 1938,
+  "split_counts": {
+    "pretrain": 1356,
+    "finetune": 388,
+    "holdout": 194
+  },
+  "split_overlap": false,
+  "selection": "single fragment, elements C N O F P S Cl Br I, heavy atoms 10-50, MW150-600, canonical length<=120; no activity labels",
+  "versions": {
+    "torch": "2.14.1+cu126",
+    "rdkit": "2026.9.1",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6"
+  },
+  "device": "NVIDIA GeForce RTX 3080",
+  "parameters": 184593
+}

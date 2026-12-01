@@ -1,0 +1,10 @@
+{
+  "original_training_script_sha256": "e847f7b25fa1ff99193d719f9151ae5155a1d070459b9f8aa62d66e2a6f9c040",
+  "original_verifier_sha256": "82f6ce6d419fe26f79f47946c79867286d7e0fd83fa3c76aec868450d31f812d",
+  "source_file_sha256": "eb77bed3ba64cc0cd07e05ff7f4b94f94a866a54cf673bb2c798cfeb0ebe2322",
+  "private_splits_sha256": "cd0fc5e04aac6beca871e2ac82724dee62d02c6dbda27038c41ec17ea6c3a461",
+  "original_generated_json_sha256": "a31e5277a7e8e3ea5c6e211de8a9e1ec70aba66bf9d9321f9fc9642f4d5aff2f",
+  "original_all_manifest_hashes_verified": true,
+  "weights_unchanged": true,
+  "source_and_split_molecules_excluded": true
+}

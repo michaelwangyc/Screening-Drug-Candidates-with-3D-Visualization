@@ -1,0 +1,9 @@
+{"stage": "pretrain", "epoch": 1, "train_token_nll": 3.500177577927993}
+{"stage": "pretrain", "epoch": 10, "train_token_nll": 1.4560952984430795}
+{"stage": "pretrain", "epoch": 20, "train_token_nll": 1.038704623589769}
+{"stage": "pretrain", "epoch": 30, "train_token_nll": 0.8590639346264255}
+{"stage": "pretrain", "epoch": 40, "train_token_nll": 0.7382341890187887}
+{"stage": "finetune", "epoch": 1, "train_token_nll": 0.8288584822968409}
+{"stage": "finetune", "epoch": 10, "train_token_nll": 0.7868173901660681}
+{"stage": "finetune", "epoch": 20, "train_token_nll": 0.7665093180330386}
+{"raw_sequences": 256, "terminated": 256, "rdkit_valid": 8, "validity_rate": 0.03125, "canonical_unique_valid": 8, "novel_canonical_unique": 7, "novel_inchikey_unique": 7, "candidate_rows": 7, "finetune_loaded_pretrain_checkpoint": true, "checkpoints_differ": true, "limitations": "Small single-source proof of actual pretraining/fine-tuning. RDKit validity is not efficacy, safety, synthesizability or drug-likeness. KIBA is kinase-enriched; unconditional does not remove source bias. No label/target optimization; holdout not used for checkpoint selection."}

@@ -1,0 +1,62 @@
+{
+  ".gitattributes": {
+    "bytes": 144,
+    "sha256": "59ad4a4c713bdb3163b7ec9a935c8323f6fb0f573b942aa774dc59696bfda2b8"
+  },
+  "provenance.json": {
+    "bytes": 630,
+    "sha256": "b762fe1f8beb532f0c92809f9d365c9d3b3976d8dec26fcf9e947f086a14f433"
+  },
+  "README.md": {
+    "bytes": 5033,
+    "sha256": "16668149508d47533358dc8acc3863d54dec7d7f69bad08cebbd073d87ff1bbb"
+  },
+  "requirements.txt": {
+    "bytes": 135,
+    "sha256": "427c06e28a178e47e06c22d175ea7b538d9a52f6e286b8e2b404bfaf75bcc620"
+  },
+  "run_01/config.json": {
+    "bytes": 1236,
+    "sha256": "b78077e329d73a36935afd903f0423b8e2e4b69dd398cce53dec42b2cae81263"
+  },
+  "run_01/finetune.pt": {
+    "bytes": 741479,
+    "sha256": "33984bb0421deaa73c1ed9165d200b0f97e21d5b9c0141d2708cea3a53c11128"
+  },
+  "run_01/pretrain.pt": {
+    "bytes": 741479,
+    "sha256": "13aa301300acea63a41320630211ecbbc3785be39e08c0eb052561a21acd96ca"
+  },
+  "run_01/replay_fingerprints.json": {
+    "bytes": 21836,
+    "sha256": "f790ce3c96cfd63a535a5a8bb7f5a73d00d1b1f81c490332e4204b61cc3752ee"
+  },
+  "run_01/summary.json": {
+    "bytes": 596,
+    "sha256": "98c33d5c958f832181725f4482f5dc7a2dca2457cacef9ac3e768a584eb98fcd"
+  },
+  "run_01/tokens.json": {
+    "bytes": 793,
+    "sha256": "d47ed0ac42b69329366cfd2429fc6e0fec32f7164b69a7e44aa6470eab58819a"
+  },
+  "run_01/training.json": {
+    "bytes": 7162,
+    "sha256": "a1bf16ce897308fabdf849425314e4135f5afee267c21088ef2e0ce39822a39f"
+  },
+  "run_01/verification.json": {
+    "bytes": 488,
+    "sha256": "762a0cf68d0755c9969a69261cf177d13221ec911dcfe516882400e62e4ac180"
+  },
+  "train.py": {
+    "bytes": 7990,
+    "sha256": "e847f7b25fa1ff99193d719f9151ae5155a1d070459b9f8aa62d66e2a6f9c040"
+  },
+  "training_console.txt": {
+    "bytes": 1158,
+    "sha256": "a8fb39cd35c1e490fc89fe7ed65c9d91351b1d734dd966f337605ed65d23e2ed"
+  },
+  "verify_and_sample.py": {
+    "bytes": 4738,
+    "sha256": "d49ec3b98dfb2a95e09983a602aac84ab14263d435a68b145fa9bc0d83ed108b"
+  }
+}
