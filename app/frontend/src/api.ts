@@ -146,12 +146,36 @@ export interface PredictedPose {
   posebusters_checks_total: number;
   receptor: string;
   ligand: string;
+  source?: "job";
 }
 
 export const getPredictedPose = (smiles: string, targetId: string) =>
   get<{ pose: PredictedPose | null }>(
     `/api/predicted-pose?${new URLSearchParams({ smiles, target_id: targetId })}`,
   );
+
+export interface PoseJob {
+  job_id: string;
+  status: "running" | "done" | "failed";
+  pose?: PredictedPose;
+  error?: string;
+}
+
+export const poseJobAvailability = () => get<{ enabled: boolean }>("/api/pose-jobs/availability");
+export const getPoseJob = (id: string) => get<PoseJob>(`/api/pose-jobs/${id}`);
+
+export async function submitPoseJob(smiles: string, targetId: string): Promise<PoseJob> {
+  const response = await fetch(`${BASE}/api/pose-jobs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ smiles, target_id: targetId }),
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(typeof body.detail === "string" ? body.detail : "Could not submit docking.");
+  }
+  return response.json() as Promise<PoseJob>;
+}
 
 export const structureUrl = (path: string) => `${BASE}${path}`;
 

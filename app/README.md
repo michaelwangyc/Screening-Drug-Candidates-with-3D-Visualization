@@ -93,6 +93,26 @@ The checked-in SDF is the RTX 3080 output, SHA-256
 See the [pilot archive](../results/egfr_three_complex_archive/) for scoring.
 Selecting an unrelated molecule shows that no prediction is available.
 
+## New EGFR docking jobs
+
+On the RTX 3080 host, run the backend in a Python environment with the screening
+dependencies and PoseBusters. Start Docker Desktop with its Linux GPU engine
+and the fixed DiffDock image and two caches used for the evaluation. Set
+`SCREENING_DOCKER` to the path to the local Docker executable before starting
+Uvicorn. For example, in PowerShell:
+
+```powershell
+$env:SCREENING_DOCKER = (Get-Command docker.exe).Source
+python -m uvicorn app.backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Select human EGFR (`P00533`), then use **Predict pose** on a row without an
+archived prediction. One local job can run at a time. The viewer displays the
+top-ranked prediction and its PoseBusters dock-mode checks. Dock mode assesses
+geometry without a native pose and reports no RMSD. The archived example
+remains available when the worker is disabled. Job records and pose files are
+held in memory and are cleared by a backend restart.
+
 ## Endpoints
 
 | Method | Path | Purpose |
@@ -117,9 +137,9 @@ track of which rows ran.
   Neither earns its place here: inference is a few seconds for a few hundred
   molecules, and persistence would add operational surface without changing any
   answer the tool gives.
-- **Docking runs offline.** The viewer can load the archived 3POZ DiffDock
-  prediction for its exact molecule and EGFR. Other rows with no matching
-  prediction show a separate reference co-crystal and a no-prediction message.
+- **Docking uses a local worker.** The viewer loads the archived 3POZ prediction
+  for its exact molecule and EGFR. New predictions require the configured
+  local GPU worker described above.
 - **Plotly replaced by hand-written SVG.** The only interactions needed are
   hover and rectangle selection, and a dependency-free plot was worth more than
   a configurable one.

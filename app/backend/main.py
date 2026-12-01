@@ -30,7 +30,7 @@ from pydantic import BaseModel, Field
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from app.backend import service  # noqa: E402
+from app.backend import pose_jobs, service  # noqa: E402
 
 #: A batch larger than this is refused outright rather than silently truncated.
 MAX_MOLECULES = 2000
@@ -44,6 +44,7 @@ app = FastAPI(
         "from the training distribution."
     ),
 )
+app.include_router(pose_jobs.router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],

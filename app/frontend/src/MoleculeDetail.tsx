@@ -11,6 +11,9 @@ import { createViewer } from "3dmol";
 import {
   getMolecule,
   getPredictedPose,
+  getPoseJob,
+  poseJobAvailability,
+  submitPoseJob,
   getStructures,
   structureUrl,
   type MoleculeDetail as Detail,
@@ -213,6 +216,63 @@ function PocketView({ smiles, targetId }: { smiles: string; targetId: string | n
   const [prediction, setPrediction] = useState<PredictedPose | null>(null);
   const [predictionStatus, setPredictionStatus] = useState(targetId ? "Checking archived predictions…" : "Select a target to look up predicted poses.");
 
+  const [enabled, setEnabled] = useState(false);
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [jobError, setJobError] = useState("");
+
+  useEffect(() => {
+    if (targetId !== "P00533") return;
+    let cancelled = false;
+    poseJobAvailability().then(({ enabled }) => {
+      if (!cancelled) setEnabled(enabled);
+    }).catch(() => {
+      if (!cancelled) setJobError("Could not check docking worker availability.");
+    });
+    return () => { cancelled = true; };
+  }, [targetId]);
+
+  useEffect(() => {
+    if (!jobId) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function poll(id: string) {
+      try {
+        const job = await getPoseJob(id);
+        if (cancelled) return;
+        if (job.status === "running") {
+          timer = setTimeout(() => void poll(id), 1500);
+          return;
+        }
+        if (job.status === "done" && job.pose) {
+          setPrediction(job.pose);
+          setPredictionStatus("");
+        } else {
+          setJobError(job.error || "Docking did not return a pose.");
+        }
+      } catch (error) {
+        if (!cancelled) setJobError((error as Error).message);
+      }
+      if (!cancelled) setJobId(null);
+    }
+    void poll(jobId);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [jobId]);
+
+  async function startDocking() {
+    if (!targetId) return;
+    setSubmitting(true);
+    setJobError("");
+    try {
+      const job = await submitPoseJob(smiles, targetId);
+      setJobId(job.job_id);
+    } catch (error) {
+      setJobError((error as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   const host = useRef<HTMLDivElement>(null);
   const [structures, setStructures] = useState<{ pdb_id: string; receptor: string; ligand: string }[]>(
     [],
@@ -279,6 +339,16 @@ function PocketView({ smiles, targetId }: { smiles: string; targetId: string | n
     <>
       <h3>{prediction ? "Predicted binding pose" : "Binding site (reference co-crystal)"}</h3>
       {predictionStatus && <p aria-live="polite">{predictionStatus}</p>}
+      {!prediction && targetId === "P00533" && (
+        <button type="button" disabled={!enabled || submitting || !!jobId}
+          onClick={() => void startDocking()}>
+          {submitting || jobId ? "Docking in progress…" : "Predict pose"}
+        </button>
+      )}
+      {!prediction && targetId === "P00533" && !enabled && !jobError && (
+        <p className="muted small">This server has no docking worker configured.</p>
+      )}
+      {jobError && <p role="alert" className="error">{jobError}</p>}
       {prediction && (
         <p>{prediction.method} · rank {prediction.rank} · {prediction.pdb_id} · PoseBusters {prediction.posebusters_valid ? "passed" : "failed"} ({prediction.posebusters_checks_passed}/{prediction.posebusters_checks_total} non-RMSD checks)</p>
       )}
@@ -295,7 +365,9 @@ function PocketView({ smiles, targetId }: { smiles: string; targetId: string | n
       {note && <p className="muted small">{note}</p>}
       <p className="muted small">
         {prediction
-          ? "Archived offline prediction for this exact molecule and target. The receptor is experimental."
+          ? (prediction.source === "job"
+            ? "New prediction for this molecule, using an experimental EGFR receptor."
+            : "Archived offline prediction for this exact molecule and target. The receptor is experimental.")
           : "Receptor plus its own experimental crystal ligand. This reference is separate from candidate predictions."}
       </p>
     </>
