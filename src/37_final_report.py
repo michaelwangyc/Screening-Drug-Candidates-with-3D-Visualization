@@ -519,6 +519,37 @@ def main() -> int:
         "[the run and pose tables](results/egfr_formal_evaluation/).")
     add("")
 
+    add("### Internal PDBbind redocking evaluation")
+    add("")
+    add("The PDBbind v2020 Refined Set evaluation paired Vina and DiffDock on the "
+        "same selected human protein-ligand complexes. Vina used a known pocket "
+        "and DiffDock searched the receptor. Both methods used original-frame "
+        "symmetry-corrected heavy-atom RMSD and non-RMSD PoseBusters checks. "
+        "The analysis kept preparation and run failures and used a common pose "
+        "limit on evaluable pairs. Detailed outcomes and structures are held "
+        "internally under the [download licence](https://www.pdbbind-plus.org.cn/termofuse).")
+    add("")
+    add("### Screening application and generated candidates")
+    add("")
+    add("The application ships 12 validation-fold toxicity calibration curves and "
+        "checks toxicity and affinity applicability independently before inference. "
+        "For human EGFR, it displays exact archived predictions and supports new "
+        "DiffDock jobs through a configured local GPU worker, with PoseBusters "
+        "status and a separately labelled reference co-crystal view.")
+    add("")
+    batch = json.loads((paths.ROOT / "models" / "smiles_generated_batch.json").read_text(encoding="utf-8"))
+    add(f"A character GRU was trained and fine-tuned on disjoint KIBA molecule "
+        f"subsets. RDKit parsed {batch['valid']} of {batch['sampled']} sampled "
+        f"SMILES, with {batch['unique']} distinct structures. The application "
+        f"loads {len(batch['smiles'])} candidates absent from the training "
+        "subsets into the existing screening path. The current interface "
+        "loads a fixed batch and the checkpoints remain on the experiment host.")
+    add("")
+    add("The historical AI prompt log is in `PROMPTS.md`. Codex assisted with "
+        "later implementation, experiments, verification and report editing; "
+        "the later verbatim transcripts are not included.")
+    add("")
+
     # ================= 6 reproducibility =================
     add("## 6. Reproducibility")
     add("")
@@ -530,7 +561,7 @@ def main() -> int:
         f"trusting any script's own assertions. A check matching nothing fails rather "
         f"than passing vacuously.")
     add("- Every split committed as an index file; every seed explicit; dependencies "
-        "pinned as a complete `--no-deps` lock; every prompt logged.")
+        "pinned as a complete `--no-deps` lock; historical prompt log available.")
     add("- Two sources of run-to-run drift were found and removed rather than "
         "tolerated: thread-order nondeterminism in forest probabilities (metric tables "
         "are written at 10 decimal places) and a script-ordering bug where "

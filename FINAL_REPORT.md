@@ -175,11 +175,23 @@ Reproducibility is limited: same-seed validation candidates and formal runs foll
 
 All runs targeted public human EGFR co-crystals. DiffDock searched the whole receptor; the historical Vina comparison used the co-crystal ligand's pocket and has no newly scored PoseBusters results. The PoseBusters criterion excludes RMSD, which is measured separately in the original frame. Across all 20 structures, only 5 of the 15 RMSD-successful top-ranked poses also passed the validity checks. The structures share one target; this does not establish prospective screening reliability. See [the run and pose tables](results/egfr_formal_evaluation/).
 
+### Internal PDBbind redocking evaluation
+
+The PDBbind v2020 Refined Set evaluation paired Vina and DiffDock on the same selected human protein-ligand complexes. Vina used a known pocket and DiffDock searched the receptor. Both methods used original-frame symmetry-corrected heavy-atom RMSD and non-RMSD PoseBusters checks. The analysis kept preparation and run failures and used a common pose limit on evaluable pairs. Detailed outcomes and structures are held internally under the [download licence](https://www.pdbbind-plus.org.cn/termofuse).
+
+### Screening application and generated candidates
+
+The application ships 12 validation-fold toxicity calibration curves and checks toxicity and affinity applicability independently before inference. For human EGFR, it displays exact archived predictions and supports new DiffDock jobs through a configured local GPU worker, with PoseBusters status and a separately labelled reference co-crystal view.
+
+A character GRU was trained and fine-tuned on disjoint KIBA molecule subsets. RDKit parsed 8 of 256 sampled SMILES, with 8 distinct structures. The application loads 7 candidates absent from the training subsets into the existing screening path. The current interface loads a fixed batch and the checkpoints remain on the experiment host.
+
+The historical AI prompt log is in `PROMPTS.md`. Codex assisted with later implementation, experiments, verification and report editing; the later verbatim transcripts are not included.
+
 ## 6. Reproducibility
 
 - **57/57 artefacts byte-identical** after re-running 6 scripts from a clean environment, including all 120 Tox21 forest fits.
 - **70/70 integrity checks** that recompute each quantity from the artefact it derives from rather than trusting any script's own assertions. A check matching nothing fails rather than passing vacuously.
-- Every split committed as an index file; every seed explicit; dependencies pinned as a complete `--no-deps` lock; every prompt logged.
+- Every split committed as an index file; every seed explicit; dependencies pinned as a complete `--no-deps` lock; historical prompt log available.
 - Two sources of run-to-run drift were found and removed rather than tolerated: thread-order nondeterminism in forest probabilities (metric tables are written at 10 decimal places) and a script-ordering bug where re-running the Tox21 grid silently dropped appended hERG rows.
 
 Known bugs we found in our own work and fixed, listed because they are the part most likely to recur: ligand SDFs written with every bond as order 1; pocket geometry averaged across mutually exclusive alternate conformers; a leakage statistic computed for only one of the two splits it compared; and a PyTorch-Geometric batching rule that silently corrupted any attribute whose name contained `index`.

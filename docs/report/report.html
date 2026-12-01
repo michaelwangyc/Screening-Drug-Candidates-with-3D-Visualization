@@ -84,7 +84,7 @@ with 3D Visualization of Predicted Poses</h1>
 before any are synthesised. The standard filter predicts binding affinity, but a
 compound that binds well may still be toxic, and that failure appears late and
 expensively. We built a tool that predicts both, ranks candidates on both axes,
-and renders them in 3D. The research question we set was how far predictive
+and displays predicted binding poses for human EGFR. The research question we set was how far predictive
 accuracy degrades when test molecules are structurally dissimilar to the training
 set. It degrades by 0.0713 macro ROC-AUC on Tox21 under a scaffold split (95%
 interval [0.0413, 0.1013]), an effect that replicates on an independent hERG set
@@ -115,10 +115,10 @@ has been invested in it [1].</p>
 <p><i>Non-technical summary.</i> Our tool takes a list of molecules and a target
 protein, and returns two scores per molecule: how strongly it is predicted to
 bind, and how likely it is to be flagged on each of twelve laboratory toxicity
-assays. It ranks candidates on both axes at once and draws the best-ranked ones
-in 3D. Critically, it also reports how similar each molecule is to the data the
-models were trained on, and refuses to stand behind predictions for molecules
-that are too dissimilar.</p>
+assays when the relevant applicability check passes. It ranks scored candidates
+and withholds each task’s score when the molecule is too dissimilar to that task’s
+training set. For human EGFR, it can show an exact archived prediction or request
+a new pose from a local GPU worker.</p>
 
 <p>That last element is not decoration. Our central research question was
 quantitative: <i>how far does accuracy degrade when test molecules are
@@ -146,8 +146,8 @@ All datasets are public academic benchmarks.</p>
 <tr><td>DAVIS [3]</td><td class="n">—</td><td>second affinity dataset</td></tr>
 <tr><td>PoseBusters / Astex Diverse [5]</td><td class="n">428 + 85 complexes</td>
     <td>pose-accuracy benchmark</td></tr>
-<tr><td>PDBbind refined set</td><td class="n">5,311 complexes</td>
-    <td>first affinity data here with a physical unit</td></tr>
+<tr><td>PDBbind v2020 Refined Set</td><td class="n">Internal evaluation</td>
+    <td>paired structure redocking</td></tr>
 <tr><td>Protein Data Bank [6]</td><td class="n">29 structures</td><td>3D view</td></tr>
 <caption>Table 1. Inputs. Tox21 labels are ~25% missing, because not every
 compound was assayed on every endpoint, and positive rates range from 3.1% to
@@ -408,23 +408,45 @@ screening or performance on unseen targets. The
 <a href="https://github.com/michaelwangyc/Screening-Drug-Candidates-with-3D-Visualization/tree/Michael/results/egfr_formal_evaluation">run and pose tables</a>
 record the individual scores and denominators.</p>
 
+<p>A separate, internally reviewed PDBbind v2020 Refined Set study paired
+Vina and DiffDock on the same selected human protein–ligand complexes. Vina
+used a known pocket, whereas DiffDock searched the receptor. Both were assessed
+with symmetry-corrected heavy-atom RMSD in the original frame and PoseBusters
+non-RMSD checks. The analysis preserved preparation and execution failures and
+reported a common ranked-pose limit for evaluable pairs. The
+<a href="https://www.pdbbind-plus.org.cn/termofuse">PDBbind+ download licence</a>
+restricts distribution. Experimental results and structure files are held
+internally.</p>
+
 <h3>4.7 The application</h3>
+
+<p>The release ships twelve validation-fold isotonic calibration curves tied to
+the toxicity model. Toxicity and affinity use independent applicability gates
+before inference. The EGFR viewer distinguishes a reference co-crystal, an
+archived prediction and a new prediction produced by the configured local GPU
+worker. On-demand jobs show their status and report dock-mode PoseBusters
+checks without RMSD because there is no experimental pose for the requested
+candidate in that receptor.</p>
+
+<p>A character-level GRU trained on KIBA molecule strings was fine-tuned on a
+disjoint subset. Of 256 sampled SMILES, 8 parsed in RDKit (3.125%); all 8 were
+distinct, and 7 were absent from both training subsets. The application loads
+those 7 for screening. One passed the toxicity domain gate and none passed
+the affinity gate at the default threshold. These are proof-of-concept
+candidates, with limited validity and screening coverage.</p>
 
 <figure>
   <img src="../report-app-table.png"
        alt="Screenshot of the results table: eight molecules marked in domain, two struck through and marked do not trust, and one unparseable input that keeps its row with an error.">
-  <figcaption>Figure 1. Results for eleven molecules against EGFR (P00533),
-  returned in 0.19 s. Rows 8 and 9 (ethanol, a dipeptide) are scored but struck
-  through and marked “do not trust” because their nearest training neighbour is
-  only 0.357 and 0.390 similar; row 10 is unparseable and keeps its position with
-  an error rather than disappearing. Applicability sits beside the predictions,
-  not behind a tooltip.</figcaption>
+  <figcaption>Figure 1. Historical screening interface. The current application
+  withholds scores before inference when a molecule is outside a task’s
+  applicability domain. Invalid SMILES keep their input rows and show an error.</figcaption>
 </figure>
 
 <figure>
   <img src="../report-app-plot.png"
        alt="Scatter plot of predicted affinity against toxicity risk, with a shaded band marking where half of all measured KIBA values fall and hollow rings marking out-of-domain molecules.">
-  <figcaption>Figure 2. Dual-objective view. The shaded band marks where half of
+  <figcaption>Figure 2. Historical dual-objective view. The shaded band marks where half of
   all measured KIBA affinities actually fall (11.20–11.95); without it, a batch
   spanning 1.4 units stretched across the plot width reads as a separation that
   is not there. Out-of-domain molecules are drawn as hollow rings rather than
@@ -497,7 +519,7 @@ given.</li>
 <li><b>Atom attribution is a hint, not an explanation.</b> Masking one atom of a
 three-atom epoxide leaves a near-identical environment.</li>
 <li><b>Affinity has no external validation.</b> Every affinity number comes from
-KIBA or DAVIS; PDBbind is mirrored but not yet used for evaluation.</li>
+KIBA or DAVIS. The internal PDBbind evaluation measures redocking and pose validity.</li>
 <li><b>No prospective validation.</b> Nothing was tested on a molecule whose label
 was unknown at prediction time.</li>
 <li><b>Five seeds per formal arm</b> provide paired descriptive comparisons, not
@@ -505,14 +527,12 @@ an equivalence test. The preserved seven-arm training-order diagnostic used
 three seeds and should be read as historical evidence.</li>
 </ul>
 
-<h3>5.4 Promised and not delivered</h3>
+<h3>5.4 Implementation scope</h3>
 
-<p>The proposal committed to a generative SMILES model for candidate molecules;
-we abandoned it deliberately, as it is weakly coupled to the reliability question
-the project answers and could not be evaluated credibly in the time available.
-The
-queue and database in the original design were dropped: inference takes 0.19 s for
-eleven molecules, so neither would change any answer.</p>
+<p>New docking is configured for human EGFR on one local worker. The application
+imports a frozen generated batch. The training script and generator checkpoints
+are held on the experiment host. Jobs are in memory and the deployment does
+not use an external queue or database.</p>
 
 <h3>5.5 Future work</h3>
 
@@ -597,11 +617,10 @@ artefacts (70 checks) and <code>src/08_verify_repro.py --with-rf</code> checks
 they rebuild byte-identically.</p>
 
 <h3>B. AI prompts used</h3>
-<p class="small">Every prompt given to the assistant is logged verbatim, with its
-date and purpose, in <code>PROMPTS.md</code> in the repository (13 prompts, 986
-lines, including the full text of every design document referenced by a prompt).
-The log is reproduced there rather than here only because of its length; it is
-part of the submission.</p>
+<p class="small"><code>PROMPTS.md</code> contains the historical assistant prompt
+log. Codex also assisted with later implementation, 3080 experiment
+orchestration, verification and report editing. The repository does not include
+a complete verbatim transcript of those later sessions.</p>
 <p class="small">In summary: prompts 1–5 set up the repository and ran Phases 1–3
 (baseline, data-foundation validation, the shared-encoder ablation); prompt 6 ran
 Phase 4 (external comparison, calibration, abstention, retuned baselines); prompt
