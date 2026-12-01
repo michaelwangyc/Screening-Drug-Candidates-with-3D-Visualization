@@ -422,7 +422,8 @@ internally.</p>
 
 <p>The release ships twelve validation-fold isotonic calibration curves tied to
 the toxicity model. Toxicity and affinity use independent applicability gates
-before inference. The EGFR viewer distinguishes a reference co-crystal, an
+before inference. The numbered 2D molecule view highlights up to five atoms with
+the largest positive single-atom masking effects. The EGFR viewer distinguishes a reference co-crystal, an
 archived prediction and a new prediction produced by the configured local GPU
 worker. On-demand jobs show their status and report dock-mode PoseBusters
 checks without RMSD because there is no experimental pose for the requested
@@ -530,8 +531,8 @@ three seeds and should be read as historical evidence.</li>
 <h3>5.4 Implementation scope</h3>
 
 <p>New docking is configured for human EGFR on one local worker. The application
-imports a frozen generated batch. The training script and generator checkpoints
-are held on the experiment host. Jobs are in memory and the deployment does
+imports a frozen generated batch. The training script and both generator checkpoints
+are available with the <a href="https://github.com/michaelwangyc/Screening-Drug-Candidates-with-3D-Visualization/tree/Michael/experiments/smiles_generation">generation replay assets</a>. Jobs are in memory and the deployment does
 not use an external queue or database.</p>
 
 <h3>5.5 Future work</h3>

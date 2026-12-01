@@ -535,7 +535,8 @@ def main() -> int:
         "checks toxicity and affinity applicability independently before inference. "
         "For human EGFR, it displays exact archived predictions and supports new "
         "DiffDock jobs through a configured local GPU worker, with PoseBusters "
-        "status and a separately labelled reference co-crystal view.")
+        "status and a separately labelled reference co-crystal view. The numbered "
+        "2D depiction highlights up to five atoms with positive masking effects.")
     add("")
     batch = json.loads((paths.ROOT / "models" / "smiles_generated_batch.json").read_text(encoding="utf-8"))
     add(f"A character GRU was trained and fine-tuned on disjoint KIBA molecule "
@@ -543,7 +544,8 @@ def main() -> int:
         f"SMILES, with {batch['unique']} distinct structures. The application "
         f"loads {len(batch['smiles'])} candidates absent from the training "
         "subsets into the existing screening path. The current interface "
-        "loads a fixed batch and the checkpoints remain on the experiment host.")
+        "loads a fixed batch. The training script, checkpoints and replay instructions "
+        "are in [the generation archive](experiments/smiles_generation/).")
     add("")
     add("The historical AI prompt log is in `PROMPTS.md`. Codex assisted with "
         "later implementation, experiments, verification and report editing; "

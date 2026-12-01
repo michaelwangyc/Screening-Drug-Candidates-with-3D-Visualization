@@ -181,9 +181,9 @@ The PDBbind v2020 Refined Set evaluation paired Vina and DiffDock on the same se
 
 ### Screening application and generated candidates
 
-The application ships 12 validation-fold toxicity calibration curves and checks toxicity and affinity applicability independently before inference. For human EGFR, it displays exact archived predictions and supports new DiffDock jobs through a configured local GPU worker, with PoseBusters status and a separately labelled reference co-crystal view.
+The application ships 12 validation-fold toxicity calibration curves and checks toxicity and affinity applicability independently before inference. For human EGFR, it displays exact archived predictions and supports new DiffDock jobs through a configured local GPU worker, with PoseBusters status and a separately labelled reference co-crystal view. The numbered 2D depiction highlights up to five atoms with positive masking effects.
 
-A character GRU was trained and fine-tuned on disjoint KIBA molecule subsets. RDKit parsed 8 of 256 sampled SMILES, with 8 distinct structures. The application loads 7 candidates absent from the training subsets into the existing screening path. The current interface loads a fixed batch and the checkpoints remain on the experiment host.
+A character GRU was trained and fine-tuned on disjoint KIBA molecule subsets. RDKit parsed 8 of 256 sampled SMILES, with 8 distinct structures. The application loads 7 candidates absent from the training subsets into the existing screening path. The current interface loads a fixed batch. The training script, checkpoints and replay instructions are in [the generation archive](experiments/smiles_generation/).
 
 The historical AI prompt log is in `PROMPTS.md`. Codex assisted with later implementation, experiments, verification and report editing; the later verbatim transcripts are not included.
 
