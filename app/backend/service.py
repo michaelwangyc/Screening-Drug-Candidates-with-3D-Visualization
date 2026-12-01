@@ -385,10 +385,19 @@ def molecule_detail(smiles: str,
             # `attribute` names this key "attribution": baseline minus masked,
             # shape (n_atoms, n_endpoints).
             drops = np.asarray(result["attribution"], dtype=float)
+            maxima = drops.max(axis=1)
+            if maxima.shape != (mol.GetNumAtoms(),) or not np.isfinite(maxima).all():
+                raise ValueError("Attribution does not match the depicted atoms")
+            highlighted_atoms = sorted(
+                (i for i, value in enumerate(maxima) if round(float(value), 5) > 0),
+                key=lambda i: (-round(float(maxima[i]), 5), i),
+            )[:5]
+            detail["svg"] = _svg(mol, highlighted_atoms)
             detail["attribution"] = {
                 "endpoints": bundle.endpoints,
+                "highlighted_atoms": highlighted_atoms,
                 "per_atom": [[round(float(v), 5) for v in row] for row in drops],
-                "max_per_atom": [round(float(v), 5) for v in drops.max(axis=1)],
+                "max_per_atom": [round(float(v), 5) for v in maxima],
                 "baseline_probs": [round(float(v), 5)
                                    for v in np.asarray(result["baseline_probs"],
                                                        dtype=float)],
@@ -401,13 +410,18 @@ def molecule_detail(smiles: str,
     return detail
 
 
-def _svg(mol) -> str:
+def _svg(mol, highlighted_atoms: list[int] | None = None) -> str:
     from rdkit.Chem import rdDepictor
     from rdkit.Chem.Draw import rdMolDraw2D
 
     rdDepictor.Compute2DCoords(mol)
     drawer = rdMolDraw2D.MolDraw2DSVG(380, 280)
-    rdMolDraw2D.PrepareAndDrawMolecule(drawer, mol)
+    if highlighted_atoms:
+        drawer.drawOptions().addAtomIndices = True
+    rdMolDraw2D.PrepareAndDrawMolecule(
+        drawer, mol, highlightAtoms=highlighted_atoms or [],
+        highlightAtomColors={atom: (0.96, 0.66, 0.16) for atom in (highlighted_atoms or [])},
+    )
     drawer.FinishDrawing()
     return drawer.GetDrawingText()
 

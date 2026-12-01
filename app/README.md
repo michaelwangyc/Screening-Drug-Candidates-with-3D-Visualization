@@ -79,7 +79,9 @@ the application labels toxicity scores as uncalibrated.
 3. Open the aspirin row to show the twelve endpoint scores and the EGFR reference
    co-crystal (1M17 or 4HJO). The structure is the experimental receptor and
    its native ligand. Predictions for the input molecule are provided by
-   the screening models; offline docking results are documented separately.
+   the screening models; offline docking results are documented separately. The numbered 2D depiction
+   highlights up to five atoms with the largest positive single-atom masking
+   effects in amber. The accompanying table uses the same indices.
 4. Open the [submission PDF](../docs/report/report.pdf) and the
    [EGFR evaluation data](../results/egfr_formal_evaluation/). The report
    describes 20 structures and the known-pocket Vina and blind DiffDock conditions.

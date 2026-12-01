@@ -105,6 +105,7 @@ export function MoleculeDetail({ row, endpoints, threshold, targetId }: Props) {
           ) : (
             <AttributionTable
               perAtom={detail.attribution.max_per_atom}
+              highlightedAtoms={detail.attribution.highlighted_atoms}
               method={detail.attribution.method}
               alerts={detail.structural_alerts}
             />
@@ -122,10 +123,12 @@ export function MoleculeDetail({ row, endpoints, threshold, targetId }: Props) {
 
 function AttributionTable({
   perAtom,
+  highlightedAtoms,
   method,
   alerts,
 }: {
   perAtom: number[];
+  highlightedAtoms: number[];
   method: string;
   alerts: Record<string, number[]>;
 }) {
@@ -138,6 +141,11 @@ function AttributionTable({
 
   return (
     <>
+      <p className="muted small">
+        {highlightedAtoms.length > 0
+          ? `Highlighted in amber: atoms ${highlightedAtoms.join(", ")}.`
+          : "No atoms had a positive contribution to highlight."}
+      </p>
       <table className="mini">
         <thead>
           <tr>

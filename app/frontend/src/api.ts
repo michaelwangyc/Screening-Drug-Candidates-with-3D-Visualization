@@ -104,6 +104,7 @@ export interface MoleculeDetail {
         endpoints: string[];
         per_atom: number[][];
         max_per_atom: number[];
+        highlighted_atoms: number[];
         method: string;
       }
     | { error: string };
